@@ -1,5 +1,11 @@
 # Changelog
 
+## [3.3.3] - 2026-11-29
+
+### Fixed
+- Grounded tokens on upper Foundry V14 levels are no longer treated as flying, and reach checks now respect V14 wall and region levels.
+- Pathfinder 2e creature classification now honors actor traits so non-undead and non-humanoid creatures are not misclassified by name, and recognizes twigjacks and blights as plants.
+
 ## [3.3.2] - 2026-11-16
 
 ### Fixed
