@@ -50,6 +50,7 @@ const MORPHOLOGICAL_RULES = [
     { pattern: /(?:^|\b|[a-z]{2,})(zombie|corpse|ghoul|ghast|mummy|draugr)s?\b/i, type: "undead", subtype: "zombie",       sound: "MONSTER_ZOMBIE",    tags: ["undead", "rotting"] },
     { pattern: /(?:^|\b|[a-z]{2,})(golem|automaton|clockwork|effigy)s?\b/i, type: "construct", subtype: "golem",           sound: "MONSTER_CONSTRUCT", tags: ["construct", "artificial", "heavy"] },
     { pattern: /(?:^|\b|[a-z]{2,})(ooze|slime|jelly|pudding|blob|amoeba)s?\b/i, type: "ooze", subtype: "ochre_jelly",     sound: "SFX_SLIME",         tags: ["ooze", "amorphous", "acid"] },
+    { pattern: /(?:^|\b|[a-z]{2,})(twigjack|blight)s?\b/i,                 type: "plant",      subtype: "shambling_mound", sound: "MONSTER_PLANT",     tags: ["plant", "wood", "nature"] },
     { pattern: /(?:^|\b|[a-z]{2,})(treant|tree|vine|bush|shrub|flytrap|topiary|fungus|spore|mold|mushroom|leshy|weed|flower|moss|heap)s?\b/i, type: "plant", subtype: "shambling_mound", sound: "MONSTER_PLANT", tags: ["plant", "nature"] },
     { pattern: /(?:^|\b|[a-z]{2,})(mancer|mage|wizard|witch|sorcerer|warlock|priest|cleric|druid|oracle|shaman|adept|bard|illusionist|evoker|necromancer)s?\b/i, type: "humanoid", subtype: "caster", sound: "MONSTER_HUMANOID", tags: ["humanoid", "magic"] },
     { pattern: /(?:^|\b|[a-z]{2,})(stalker|skulker|slayer|hunter|trapper|assassin|thief|rogue|bandit|pirate|raider|sniper|archer|scout|strangler|infiltrator|creeper|grenadier)s?\b/i, type: "humanoid", subtype: "bandit", sound: "MONSTER_HUMANOID", tags: ["humanoid", "stealth"] },
@@ -396,6 +397,16 @@ export function classifyPf2eCreature(actorOrName, classifierData) {
 
     const isSizeGiantOnly = !traits.has("giant") && (traits.has("animal") || traits.has("beast") || traits.has("ooze") || traits.has("plant") || traits.has("fungus"));
     const isNonDragonHumanoid = traits.has("humanoid") && !traits.has("dragon");
+    const isNonUndead = traits.size > 0
+        && !traits.has("undead")
+        && !traits.has("spirit")
+        && !traits.has("ghost")
+        && !traits.has("wraith")
+        && !traits.has("phantom")
+        && !traits.has("haunt");
+    const isNonHumanoid = traits.size > 0
+        && (traits.has("undead") || traits.has("construct") || traits.has("animal") || traits.has("beast") || traits.has("plant") || traits.has("ooze"))
+        && !traits.has("humanoid");
 
     let bestMatch = null;
 
@@ -404,6 +415,8 @@ export function classifyPf2eCreature(actorOrName, classifierData) {
         if (typeKey === "exceptions") continue;
         if (typeKey === "giant" && isSizeGiantOnly) continue;
         if (typeKey === "dragon" && isNonDragonHumanoid) continue;
+        if (typeKey === "undead" && isNonUndead) continue;
+        if (typeKey === "humanoid" && isNonHumanoid) continue;
 
         if (typeData.subtypes) {
             for (const sub of typeData.subtypes) {
@@ -436,6 +449,8 @@ export function classifyPf2eCreature(actorOrName, classifierData) {
         for (const morph of MORPHOLOGICAL_RULES) {
             if (morph.type === "giant" && isSizeGiantOnly) continue;
             if (morph.type === "dragon" && isNonDragonHumanoid) continue;
+            if (morph.type === "undead" && isNonUndead) continue;
+            if (morph.type === "humanoid" && isNonHumanoid) continue;
             if (morph.pattern.test(name)) {
                 bestMatch = {
                     type: morph.type,

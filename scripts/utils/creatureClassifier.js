@@ -636,14 +636,21 @@ export function isFlyingCreature(tokenOrActor, options = {}) {
         ?? tokenDoc?.actor
         ?? ((tokenOrActor.system !== undefined || tokenOrActor.type !== undefined) ? tokenOrActor : null);
 
-    // 1. Explicit positive elevation (above water surface)
+    // 1. Explicit positive elevation (above water surface / V14 Level floor)
     const rawElev = options.changes?.elevation
         ?? options.elevation
         ?? tokenDoc?.elevation
         ?? tokenDoc?._source?.elevation
         ?? tokenOrActor.elevation
         ?? 0;
-    if ((Number(rawElev) || 0) > 0) return true;
+    const levelId = options.changes?.level
+        ?? tokenDoc?.level
+        ?? tokenDoc?._source?.level
+        ?? tokenOrActor?.level
+        ?? null;
+    const levelDoc = levelId ? (tokenDoc?.parent ?? tokenOrActor?.parent)?.levels?.get?.(levelId) : null;
+    const floorBase = Number(levelDoc?.elevation?.bottom ?? levelDoc?.elevation?.base ?? 0) || 0;
+    if ((Number(rawElev) || 0) - floorBase > 0) return true;
 
     // 2. Foundry movement action / method (fly, hover, blink, teleport, burrow)
     const moveAction = String(

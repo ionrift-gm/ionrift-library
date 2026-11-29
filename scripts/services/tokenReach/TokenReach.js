@@ -143,15 +143,22 @@ function footprintAllowance(sourceToken, targetToken) {
 function elevationWithinTolerance(sourceToken, targetToken, tolerance = 5) {
     const sourceDoc = sourceToken?.document ?? sourceToken;
     const targetDoc = targetToken?.document ?? targetToken;
-    const sourceLevel = sourceDoc?.level ?? sourceDoc?._source?.level ?? null;
+    const sourceLevel = sourceToken?.level ?? sourceDoc?.level ?? sourceDoc?._source?.level ?? null;
+    const targetIsRegion = Boolean(targetDoc && (targetDoc.documentName === "Region" || Array.isArray(targetDoc.shapes)));
+    const targetIsWall = Boolean(targetDoc && (targetDoc.documentName === "Wall" || Array.isArray(targetDoc.c)));
 
     if (sourceLevel && targetDoc) {
-        const targetIsRegion = targetDoc.documentName === "Region" || Array.isArray(targetDoc.shapes);
-        if (targetIsRegion) {
+        if (targetIsRegion || targetIsWall) {
             const targetLevels = targetDoc.levels instanceof Set
                 ? targetDoc.levels
-                : (Array.isArray(targetDoc._source?.levels) ? new Set(targetDoc._source.levels) : null);
-            if (targetLevels && targetLevels.size > 0 && !targetLevels.has(sourceLevel)) {
+                : (Array.isArray(targetDoc.levels)
+                    ? new Set(targetDoc.levels)
+                    : (Array.isArray(targetDoc._source?.levels) ? new Set(targetDoc._source.levels) : null));
+            if (typeof targetDoc.includedInLevel === "function") {
+                if (targetLevels && targetLevels.size > 0 && !targetDoc.includedInLevel(sourceLevel) && !targetLevels.has(sourceLevel)) {
+                    return false;
+                }
+            } else if (targetLevels && targetLevels.size > 0 && !targetLevels.has(sourceLevel)) {
                 return false;
             }
         } else {
@@ -162,12 +169,23 @@ function elevationWithinTolerance(sourceToken, targetToken, tolerance = 5) {
         }
     }
 
-    const sourceElevation = Number(sourceDoc?.elevation ?? 0);
+    if (targetIsWall && targetDoc?.elevation === undefined) {
+        return true;
+    }
+
+    const sourceElevation = Number(sourceToken?.elevation ?? sourceDoc?.elevation ?? 0);
     const rawTargetElev = targetDoc?.elevation ?? 0;
     if (typeof rawTargetElev === "object" && rawTargetElev !== null) {
+        if (rawTargetElev.bottom === null && rawTargetElev.top === null) {
+            return true;
+        }
         const bottom = Number.isFinite(rawTargetElev.bottom) ? rawTargetElev.bottom : -Infinity;
         const top = Number.isFinite(rawTargetElev.top) ? rawTargetElev.top : Infinity;
         return sourceElevation >= (bottom - tolerance) && sourceElevation <= (top + tolerance);
+    }
+
+    if (targetIsRegion && (rawTargetElev === null || targetDoc?.elevation === undefined)) {
+        return true;
     }
 
     const targetElevation = Number(rawTargetElev);
