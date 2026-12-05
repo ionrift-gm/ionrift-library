@@ -83,6 +83,7 @@ import { SpeciesRegistry } from "../services/species/SpeciesRegistry.js";
 import { ModuleSocket } from "../services/sockets/ModuleSocket.js";
 import { SUBSYSTEM_DEFINITIONS, getSubsystemStatus } from "../data/subsystemDefinitions.js";
 import { ChatSurface } from "../services/chat/ChatSurface.js";
+import { JournalSurface, ensureJournalSurfaceStylesheet } from "../services/journal/JournalSurface.js";
 import { ViewportService } from "../services/viewport/ViewportService.js";
 import {
     TokenReach,
@@ -97,6 +98,7 @@ import {
 export function createLibraryContext() {
     observeDiceSoNice();
     ViewportService.init();
+    ensureJournalSurfaceStylesheet();
     const ctx = {
         MODULE_ID,
         MODULE_LABEL,
@@ -222,6 +224,8 @@ export function createLibraryContext() {
         getSubsystemStatus,
         chat: ChatSurface,
         ChatSurface,
+        journal: JournalSurface,
+        JournalSurface,
         viewport: ViewportService,
         ViewportService,
         reach: TokenReach,

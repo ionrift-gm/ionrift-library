@@ -24,7 +24,8 @@
                    "styles/ionrift-library.css",
                    "styles/roll-request.css",
                    "styles/pack-registry.css",
-                   "styles/chat-surface.css"
+                   "styles/chat-surface.css",
+                   "styles/journal-surface.css"
                ],
     "relationships":  {
                           "requires":  [
