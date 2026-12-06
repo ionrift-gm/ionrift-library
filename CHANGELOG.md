@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.3.4] - 2026-12-06
+
+### Added
+- Shared dark journal card, banner, and chip styling for companion modules.
+
+### Changed
+- Removed unused/erroneously bundled tokens.
+
 ## [3.3.3] - 2026-11-29
 
 ### Fixed
