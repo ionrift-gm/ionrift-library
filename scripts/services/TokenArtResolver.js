@@ -28,9 +28,6 @@ export class TokenArtResolver {
     /** Default root folder for all Ionrift-managed token art */
     static DEFAULT_ROOT = "tokens/ionrift";
 
-    /** Bundled neutral vector glyphs root */
-    static GLYPHS_ROOT = "modules/ionrift-library/assets/glyphs";
-
     /** Default fallback image (Foundry default token art) */
     static get FALLBACK() {
         return (typeof CONST !== "undefined" && CONST.DEFAULT_TOKEN) ? CONST.DEFAULT_TOKEN : "icons/svg/mystery-man.svg";
@@ -168,7 +165,7 @@ export class TokenArtResolver {
                 } catch {
                     // Root doesn't exist; world is fresh or unpopulated.
                     this._cacheReady = true;
-                    Logger.log("Library", `Token root '${root}' not found. Defaulting to neutral glyphs.`);
+                    Logger.log("Library", `Token root '${root}' not found. Defaulting to Foundry default token art.`);
                     return;
                 }
 
@@ -351,7 +348,7 @@ export class TokenArtResolver {
      */
     static async hasCustomArt(species, role) {
         const path = await this.getTokenPath(species, role);
-        return !path.startsWith(this.GLYPHS_ROOT) && path !== this.FALLBACK;
+        return Boolean(path) && path !== this.FALLBACK;
     }
 
     /**

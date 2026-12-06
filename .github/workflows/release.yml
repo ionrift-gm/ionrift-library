@@ -64,7 +64,17 @@ jobs:
 
       - name: Zip Module
         run: |
-          zip -r module.zip . -x ".git/*" ".github/*" ".gitignore" "RELEASE_WORKFLOW.md" "task.md" "package.json" "package-lock.json" "node_modules/*" "dist/*" "debug_*.js" "debug_*.log" "audit_*.json" "audit_*.txt" "wiki-images/*" "assets/screenshots/*" "BACKLOG.md" "SETUP_GUIDE.md" "docs/*" "tests/*" "vitest*" ".eslintrc*" "tools/*" "ionrift-testharness/*" ".cursor/*"
+          zip -r module.zip . -x ".git/*" ".github/*" ".gitignore" "RELEASE_WORKFLOW.md" "task.md" "package.json" "package-lock.json" "node_modules/*" "dist/*" "debug_*.js" "debug_*.log" "audit_*.json" "audit_*.txt" "wiki-images/*" "assets/screenshots/*" "assets/glyphs/*" "BACKLOG.md" "SETUP_GUIDE.md" "docs/*" "tests/*" "vitest*" ".eslintrc*" "tools/*" "ionrift-testharness/*" ".cursor/*"
+
+      - name: Verify zero shipped media in module.zip
+        run: |
+          MEDIA=$(unzip -Z1 module.zip | grep -iE '\.(png|jpe?g|webp|gif|svg|ico|ogg|mp3|wav|flac|m4a|opus|aac|webm|mp4)$' || true)
+          if [ -n "$MEDIA" ]; then
+            echo "::error::Unapproved media files found in module.zip:"
+            echo "$MEDIA"
+            exit 1
+          fi
+          echo "OK: module.zip contains zero image, audio, or video files"
 
       - name: Create Release
         uses: softprops/action-gh-release@v2
