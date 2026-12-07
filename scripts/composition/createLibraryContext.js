@@ -94,6 +94,14 @@ import {
     reachFailureMessage,
     shouldBypassReach
 } from "../services/tokenReach/index.js";
+import {
+    COMBAT_LIFECYCLE_HOOKS,
+    CombatStateHelper,
+    isCombatSuspended,
+    isCombatStashedExit,
+    isCombatLive,
+    getLiveCombatForScene
+} from "../utils/CombatStateHelper.js";
 
 export function createLibraryContext() {
     observeDiceSoNice();
@@ -235,7 +243,13 @@ export function createLibraryContext() {
         resolveUserToken,
         watchTokenReach,
         reachFailureMessage,
-        shouldBypassReach
+        shouldBypassReach,
+        COMBAT_LIFECYCLE_HOOKS,
+        CombatStateHelper,
+        isCombatSuspended,
+        isCombatStashedExit,
+        isCombatLive,
+        getLiveCombatForScene
     };
 
     exposeLibraryApi(ctx);

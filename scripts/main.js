@@ -24,8 +24,28 @@ import { SUBSYSTEM_DEFINITIONS, getSubsystemStatus } from "./data/subsystemDefin
 import { IgnitionService } from "./services/items/IgnitionService.js";
 import { OverlayService } from "./services/packs/OverlayService.js";
 import { OVERLAY_INDEX_REVISION_KEY } from "./services/packs/OverlayIndexService.js";
+import {
+    COMBAT_LIFECYCLE_HOOKS,
+    CombatStateHelper,
+    isCombatSuspended,
+    isCombatStashedExit,
+    isCombatLive,
+    getLiveCombatForScene
+} from "./utils/CombatStateHelper.js";
 
-export { SUBSYSTEM_DEFINITIONS, getSubsystemStatus, CompendiumSourceService, BaseCompendiumSourceApp, IgnitionService };
+export {
+    SUBSYSTEM_DEFINITIONS,
+    getSubsystemStatus,
+    CompendiumSourceService,
+    BaseCompendiumSourceApp,
+    IgnitionService,
+    COMBAT_LIFECYCLE_HOOKS,
+    CombatStateHelper,
+    isCombatSuspended,
+    isCombatStashedExit,
+    isCombatLive,
+    getLiveCombatForScene
+};
 
 const _onEnrichSheet = (...args) => ItemEnrichmentEngine.onRenderItemSheet(...args);
 Hooks.on("renderItemSheet", _onEnrichSheet);
