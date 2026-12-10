@@ -1,6 +1,7 @@
 /**
  * Ring buffer for recent console.warn / console.error output.
- * Installed once at library init; read by BugReportService.
+ * Installed at library init only when the library debug setting is on;
+ * read by BugReportService.
  */
 
 const MAX_ENTRIES = 30;

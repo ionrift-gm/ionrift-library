@@ -54,7 +54,6 @@ Hooks.on("renderItemSheet5e2", _onEnrichSheet);
 
 Hooks.once("init", () => {
     Logger.log("Library", "Initializing Shared Library");
-    ConsoleCapture.install();
 
     foundry.applications.handlebars.loadTemplates({
         rollRequest: `modules/${MODULE_ID}/templates/partials/_roll-request.hbs`
@@ -70,6 +69,9 @@ Hooks.once("init", () => {
         type: Boolean,
         default: false
     });
+
+    // Wrapping console re-attributes every world error to this file in DevTools.
+    if (Logger.debugEnabled) ConsoleCapture.install();
 
     game.settings.register(MODULE_ID, "indexSetupVersion", {
         scope: "world",
