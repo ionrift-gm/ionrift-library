@@ -941,6 +941,36 @@
             "skillAdvantageSummary": "advantage on {skill} checks",
             "tempHpDescription": "Temporary hit points ({formula}).",
             "tempHpSummary": "temp HP ({formula})"
+        },
+        "mapDefinition": {
+            "unconfirmed": "Unset",
+            "confirmAction": "Confirm {label}",
+            "scales": {
+                "tactical": "Tactical",
+                "settlement": "Settlement",
+                "overland": "Overland",
+                "abstract": "Abstract / Lobby"
+            },
+            "scaleHints": {
+                "tactical": "Encounter, dungeon, building interior, or campsite at local token scale.",
+                "settlement": "Town, city, or district hub with street activity and safe-haven services.",
+                "overland": "Regional travel or hex map with open-horizon weather and table-wide voice.",
+                "abstract": "Landing page, lobby, or backdrop with weather, foley, and exposure paused."
+            },
+            "enclosures": {
+                "outdoor": "Outdoor",
+                "mixed": "Mixed",
+                "indoor": "Indoor",
+                "underground": "Underground",
+                "none": "None"
+            },
+            "enclosureHints": {
+                "outdoor": "Open sky with full wind, precipitation, and diurnal temperature.",
+                "mixed": "Outdoor weather outside while roofed buildings and enclosed rooms stay sheltered.",
+                "indoor": "Enclosed interior sheltered from rain, wind, and outside temperature.",
+                "underground": "Subterranean cavern, dungeon, or crypt isolated from surface weather.",
+                "none": "Weather visuals, foley incidents, and exposure checks disabled."
+            }
         }
     }
 }

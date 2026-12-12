@@ -42,6 +42,16 @@ import { adapterRegistry } from "../services/systems/SystemAdapterRegistry.js";
 import { IonriftSystemAdapter } from "../services/systems/IonriftSystemAdapter.js";
 import { PartyRoster } from "../services/party/PartyRoster.js";
 import { TerrainRegistry, terrainRegistry, normalizeTerrainCategory } from "../services/terrain/TerrainRegistry.js";
+import { MapDefinitionService } from "../services/scene/MapDefinitionService.js";
+import {
+    MAP_DEFINITION_FLAG,
+    MAP_DEFINITION_HOOKS,
+    MAP_ENCLOSURE_DEFINITIONS,
+    MAP_ENCLOSURES,
+    MAP_SCALE_DEFINITIONS,
+    MAP_SCALES,
+    MAP_STATUS
+} from "../data/mapDefinitionConstants.js";
 import { RollRequestService } from "../services/rolls/RollRequestService.js";
 import { RollService } from "../services/rolls/RollService.js";
 import { SystemChecks } from "../services/rolls/checks/SystemChecks.js";
@@ -203,6 +213,15 @@ export function createLibraryContext() {
         terrains: terrainRegistry,
         TerrainRegistry,
         normalizeTerrainCategory,
+        mapDefinition: MapDefinitionService,
+        MapDefinitionService,
+        MAP_DEFINITION_FLAG,
+        MAP_DEFINITION_HOOKS,
+        MAP_SCALES,
+        MAP_ENCLOSURES,
+        MAP_STATUS,
+        MAP_SCALE_DEFINITIONS,
+        MAP_ENCLOSURE_DEFINITIONS,
         enrichment: ItemEnrichmentEngine,
         cloud: CloudRelayService,
         bugReport: BugReportService,
