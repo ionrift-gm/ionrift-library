@@ -147,6 +147,63 @@ export class MapDefinitionService {
         return tiles.some((t) => Boolean(t?.overhead || t?.roof?.enabled));
     }
 
+    static _hasWeatherSuppressionRegions(scene) {
+        const regions = getCollectionList(scene?.regions);
+        return regions.some((r) => {
+            const behaviors = getCollectionList(r?.behaviors);
+            return behaviors.some((b) => !b?.disabled && String(b?.type ?? "") === "suppressWeather");
+        });
+    }
+
+    static _hasExteriorPerimeterAroundWalls(scene) {
+        const walls = getCollectionList(scene?.walls);
+        if (walls.length < 4) return false;
+
+        const dims = scene?.dimensions;
+        const sceneW = Number(dims?.sceneWidth ?? scene?.width ?? 0);
+        const sceneH = Number(dims?.sceneHeight ?? scene?.height ?? 0);
+        if (sceneW <= 0 || sceneH <= 0) return false;
+
+        let sceneX = Number(dims?.sceneX ?? NaN);
+        let sceneY = Number(dims?.sceneY ?? NaN);
+        if (!Number.isFinite(sceneX) || !Number.isFinite(sceneY)) {
+            const padding = Number(scene?.padding ?? 0);
+            const gridSize = Math.max(1, Number(scene?.grid?.size ?? scene?.grid ?? 100));
+            sceneX = Math.ceil((sceneW * padding) / gridSize) * gridSize;
+            sceneY = Math.ceil((sceneH * padding) / gridSize) * gridSize;
+        }
+
+        let minX = Infinity;
+        let minY = Infinity;
+        let maxX = -Infinity;
+        let maxY = -Infinity;
+        let solidCount = 0;
+
+        for (const w of walls) {
+            const coords = w?.c ?? w?.document?.c;
+            if (!Array.isArray(coords) || coords.length < 4) continue;
+            const move = w?.move ?? w?.document?.move;
+            if (move === 0) continue;
+            solidCount += 1;
+            minX = Math.min(minX, Number(coords[0]), Number(coords[2]));
+            minY = Math.min(minY, Number(coords[1]), Number(coords[3]));
+            maxX = Math.max(maxX, Number(coords[0]), Number(coords[2]));
+            maxY = Math.max(maxY, Number(coords[1]), Number(coords[3]));
+        }
+
+        if (solidCount < 4 || !Number.isFinite(minX) || !Number.isFinite(maxX)) return false;
+
+        const clampedMinX = Math.max(sceneX, minX);
+        const clampedMinY = Math.max(sceneY, minY);
+        const clampedMaxX = Math.min(sceneX + sceneW, maxX);
+        const clampedMaxY = Math.min(sceneY + sceneH, maxY);
+        const boxW = Math.max(0, clampedMaxX - clampedMinX);
+        const boxH = Math.max(0, clampedMaxY - clampedMinY);
+        const areaRatio = (boxW * boxH) / (sceneW * sceneH);
+
+        return areaRatio >= 0.03 && areaRatio <= 0.72;
+    }
+
     static _isNominatedLobby(scene) {
         if (!scene?.id) return false;
         try {
@@ -367,19 +424,23 @@ export class MapDefinitionService {
 
         if (INDOOR_TITLE_RE.test(rawName)) {
             const scale = MAP_SCALES.TACTICAL;
-            const enclosure = MAP_ENCLOSURES.INDOOR;
+            const hasRoofs = this._hasOverheadRoofLayers(scene);
+            const hasMixedFootprint = hasRoofs
+                || this._hasWeatherSuppressionRegions(scene)
+                || this._hasExteriorPerimeterAroundWalls(scene);
+            const enclosure = hasMixedFootprint ? MAP_ENCLOSURES.MIXED : MAP_ENCLOSURES.INDOOR;
             const terrains = TAVERN_TITLE_RE.test(rawName) ? ["tavern"] : [];
             return {
                 scale,
                 enclosure,
                 biome,
                 terrains,
-                reason: "title",
+                reason: hasRoofs ? "overhead-roofs" : (hasMixedFootprint ? "mixed-footprint" : "title"),
                 summaryLabel: this.formatSummaryLabel({ scale, enclosure })
             };
         }
 
-        if (this._hasOverheadRoofLayers(scene)) {
+        if (this._hasOverheadRoofLayers(scene) || this._hasWeatherSuppressionRegions(scene)) {
             const scale = MAP_SCALES.TACTICAL;
             const enclosure = MAP_ENCLOSURES.MIXED;
             return {
@@ -387,7 +448,7 @@ export class MapDefinitionService {
                 enclosure,
                 biome,
                 terrains: this.projectTerrains({ scale, enclosure, biome, biomeIsExplicit }),
-                reason: "overhead-roofs",
+                reason: this._hasOverheadRoofLayers(scene) ? "overhead-roofs" : "suppress-weather-region",
                 summaryLabel: this.formatSummaryLabel({ scale, enclosure })
             };
         }
