@@ -1,5 +1,14 @@
 # Changelog
 
+## [3.4.0] - 2026-12-13
+
+### Added
+- Per-device Camera Motion Comfort and screen flash settings across companion modules.
+- Shared scene scale, enclosure, and terrain metadata for companion modules.
+
+### Fixed
+- Browser console errors are no longer wrapped by the library unless Debug Mode is enabled.
+
 ## [3.3.4] - 2026-12-06
 
 ### Added
