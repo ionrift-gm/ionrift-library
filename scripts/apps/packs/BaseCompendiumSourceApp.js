@@ -20,7 +20,8 @@ export class BaseCompendiumSourceApp extends FormApplication {
             title: "ionrift-library.compendiumSource.windowTitle",
             template: `modules/${MODULE_ID}/templates/packs/compendium-source-dialog.hbs`,
             width: 520,
-            height: 480,
+            height: 520,
+            resizable: true,
             closeOnSubmit: true,
             classes: ["ionrift-window", "glass-ui", "ionrift-compendium-sources-dialog"],
             scrollY: [".ionrift-sources-scroll"]
@@ -130,6 +131,11 @@ export class BaseCompendiumSourceApp extends FormApplication {
             html.find('input[type="checkbox"][name^="pack-"]').each((_, el) => {
                 el.checked = !el.checked;
             });
+        });
+
+        html.find(".pool-group-header").on("click", (ev) => {
+            ev.preventDefault();
+            ev.currentTarget.closest(".pool-group")?.classList.toggle("collapsed");
         });
     }
 

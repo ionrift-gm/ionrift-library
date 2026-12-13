@@ -19,7 +19,9 @@
         {{#each groups}}
         <div class="pool-group">
             <div class="pool-group-header">
-                <i class="fas fa-box-archive"></i> {{this.label}}
+                <i class="fas fa-box-archive"></i>
+                <span>{{this.label}}</span>
+                <i class="fas fa-chevron-down pool-group-caret"></i>
             </div>
             {{#each this.packs}}
             <label class="pool-pack-row {{#if this.recommended}}pack-recommended{{/if}}">
