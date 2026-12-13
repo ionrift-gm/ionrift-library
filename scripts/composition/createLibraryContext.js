@@ -94,7 +94,7 @@ import { ModuleSocket } from "../services/sockets/ModuleSocket.js";
 import { SUBSYSTEM_DEFINITIONS, getSubsystemStatus } from "../data/subsystemDefinitions.js";
 import { ChatSurface } from "../services/chat/ChatSurface.js";
 import { JournalSurface, ensureJournalSurfaceStylesheet } from "../services/journal/JournalSurface.js";
-import { ViewportService } from "../services/viewport/ViewportService.js";
+import { ViewportService, CAMERA_PRIORITY, CAMERA_COMFORT } from "../services/viewport/ViewportService.js";
 import {
     TokenReach,
     canReachToken,
@@ -255,6 +255,8 @@ export function createLibraryContext() {
         JournalSurface,
         viewport: ViewportService,
         ViewportService,
+        CAMERA_PRIORITY,
+        CAMERA_COMFORT,
         reach: TokenReach,
         tokenReach: TokenReach,
         canReachToken,

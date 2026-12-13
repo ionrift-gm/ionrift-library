@@ -1,13 +1,25 @@
 /**
- * Stateless viewport transform compositor and peripheral screen vignette service.
+ * Stateless viewport transform compositor, pan priority arbitrator, and peripheral vignette bus.
  *
- * Coordinates `#board` CSS transforms across concurrent channels (`drift` and `shake`)
- * so ambient camera drift (`ionrift-qol`) and impact/hazard screen shake
- * (`ionrift-bloodshed`, `ionrift-puzzles`) compose cleanly without overwriting
- * each other's DOM transform.
+ * Coordinates `#board` CSS transforms across concurrent channels (`drift`, `sway`, `shake`,
+ * and named module channels) plus arbitrated `canvas.animatePan` requests so camera consumers
+ * (`ionrift-director`, `ionrift-token-life`, `ionrift-qol`, `ionrift-bloodshed`,
+ * `ionrift-onslaught`, `ionrift-tripwire`, `ionrift-puzzles`) compose cleanly without competing over the viewport.
  */
+
+import {
+    CAMERA_PRIORITY,
+    CAMERA_COMFORT,
+    viewportArbitratorMethods
+} from "./ViewportArbitrator.js";
+
+export { CAMERA_PRIORITY, CAMERA_COMFORT };
+
 export class ViewportService {
     static _initialized = false;
+
+    /** @type {Map<string, { x: number, y: number, rotation: number, scale: number }>} */
+    static _channels = new Map();
 
     static _drift = {
         active: false,
@@ -72,6 +84,7 @@ export class ViewportService {
         }
         if (typeof Hooks !== "undefined" && typeof Hooks.on === "function") {
             Hooks.on("canvasTearDown", () => {
+                this.clearLocks?.();
                 this.resetTransform();
                 this.resetVignette();
             });
@@ -115,6 +128,10 @@ export class ViewportService {
      * @param {number} [offsets.rotation=0]
      */
     static setDrift({ x = 0, y = 0, rotation = 0 } = {}) {
+        if (typeof this.isDriftAllowed === "function" && !this.isDriftAllowed()) {
+            if (this._drift.active) this.resetDrift();
+            return;
+        }
         const nx = Number.isFinite(x) ? x : 0;
         const ny = Number.isFinite(y) ? y : 0;
         const nr = Number.isFinite(rotation) ? rotation : 0;
@@ -147,6 +164,10 @@ export class ViewportService {
      * @param {number} [offsets.scale=1]
      */
     static setSway({ x = 0, y = 0, rotation = 0, scale = 1 } = {}) {
+        if (typeof this.isDriftAllowed === "function" && !this.isDriftAllowed()) {
+            if (this._sway.active) this.resetSway();
+            return;
+        }
         const nx = Number.isFinite(x) ? x : 0;
         const ny = Number.isFinite(y) ? y : 0;
         const nr = Number.isFinite(rotation) ? rotation : 0;
@@ -210,6 +231,7 @@ export class ViewportService {
         this._shake.x = 0;
         this._shake.y = 0;
         this._shake.rotation = 0;
+        this._channels.clear();
 
         if (typeof document !== "undefined") {
             const board = document.getElementById("board");
@@ -225,15 +247,29 @@ export class ViewportService {
         const board = document.getElementById("board");
         if (!board) return;
 
-        const totalX = (this._drift.x || 0) + (this._sway.x || 0) + (this._shake.x || 0);
-        const totalY = (this._drift.y || 0) + (this._sway.y || 0) + (this._shake.y || 0);
-        const totalRot = (this._drift.rotation || 0) + (this._sway.rotation || 0) + (this._shake.rotation || 0);
-        const scale = Number.isFinite(this._sway.scale) ? this._sway.scale : 1;
+        let extraX = 0;
+        let extraY = 0;
+        let extraRot = 0;
+        let extraScale = 1;
+        for (const ch of this._channels.values()) {
+            extraX += ch.x || 0;
+            extraY += ch.y || 0;
+            extraRot += ch.rotation || 0;
+            if (Number.isFinite(ch.scale) && ch.scale > 0.5) {
+                extraScale *= ch.scale;
+            }
+        }
+
+        const totalX = (this._drift.x || 0) + (this._sway.x || 0) + (this._shake.x || 0) + extraX;
+        const totalY = (this._drift.y || 0) + (this._sway.y || 0) + (this._shake.y || 0) + extraY;
+        const totalRot = (this._drift.rotation || 0) + (this._sway.rotation || 0) + (this._shake.rotation || 0) + extraRot;
+        const baseScale = Number.isFinite(this._sway.scale) ? this._sway.scale : 1;
+        const scale = baseScale * extraScale;
         const hasScale = Math.abs(scale - 1) >= 0.0005;
 
         if (Math.abs(totalX) < 0.001 && Math.abs(totalY) < 0.001 && Math.abs(totalRot) < 0.0001 && !hasScale) {
             board.style.transform = "";
-            if (!this._drift.active && !this._sway.active && !this._shake.active) {
+            if (!this._drift.active && !this._sway.active && !this._shake.active && this._channels.size === 0) {
                 board.style.willChange = "";
             }
             return;
@@ -287,6 +323,7 @@ export class ViewportService {
      */
     static shake({ strength = 15, duration = 400, rotation = 0.8, origin = null } = {}) {
         if (typeof document !== "undefined" && document.hidden) return false;
+        if (typeof this.isShakeAllowed === "function" && !this.isShakeAllowed()) return false;
         this._ensureStyles();
 
         if (origin && Number.isFinite(origin.x) && Number.isFinite(origin.y)) {
@@ -500,6 +537,7 @@ export class ViewportService {
      */
     static flashVignette({ severity = 0.5, duration = 600, color = null } = {}) {
         if (typeof document !== "undefined" && document.hidden) return false;
+        if (typeof this.isFlashAllowed === "function" && !this.isFlashAllowed()) return false;
 
         const safeSeverity = Math.max(0.05, Math.min(1.5, Number(severity) || 0.5));
         const safeDuration = Math.max(150, Math.min(3000, Number(duration) || 600));
@@ -577,3 +615,5 @@ export class ViewportService {
         }
     }
 }
+
+Object.assign(ViewportService, viewportArbitratorMethods);

@@ -710,6 +710,19 @@
                 "hint": "Catalog of discovered and curated token assets and watch folders.",
                 "name": "Token Registry"
             },
+            "cameraFlashComfort": {
+                "hint": "Turn off to suppress peripheral damage and hazard vignette flashes on this device.",
+                "name": "Allow Peripheral Screen Flashes"
+            },
+            "cameraMotionComfort": {
+                "choices": {
+                    "full": "Full Motion (Default)",
+                    "reduced": "Reduced Motion (No Shake or Drift)",
+                    "static": "Static Camera (No Shake, Drift, or Auto-Pan)"
+                },
+                "hint": "Controls screen shake, ambient drift, and automatic camera pans on this device across Ionrift modules.",
+                "name": "Camera Motion Comfort"
+            },
             "debug": {
                 "hint": "Enable verbose logging for library functions.",
                 "name": "Debug Mode"

@@ -19,6 +19,7 @@ import { BaseCompendiumSourceApp } from "./apps/packs/BaseCompendiumSourceApp.js
 import { InstallHealthCheck } from "./services/packs/InstallHealthCheck.js";
 import { ItemEnrichmentEngine } from "./services/items/ItemEnrichmentEngine.js";
 import { RollRequestService } from "./services/rolls/RollRequestService.js";
+import { ViewportService, CAMERA_COMFORT } from "./services/viewport/ViewportService.js";
 import { TokenArtResolver } from "./services/TokenArtResolver.js";
 import { SUBSYSTEM_DEFINITIONS, getSubsystemStatus } from "./data/subsystemDefinitions.js";
 import { IgnitionService } from "./services/items/IgnitionService.js";
@@ -209,6 +210,42 @@ Hooks.once("init", () => {
         default: false
     });
 
+    game.settings.register(MODULE_ID, "cameraMotionComfort", {
+        name: "ionrift-library.settings.cameraMotionComfort.name",
+        hint: "ionrift-library.settings.cameraMotionComfort.hint",
+        scope: "client",
+        config: true,
+        type: String,
+        choices: {
+            [CAMERA_COMFORT.FULL]: "ionrift-library.settings.cameraMotionComfort.choices.full",
+            [CAMERA_COMFORT.REDUCED]: "ionrift-library.settings.cameraMotionComfort.choices.reduced",
+            [CAMERA_COMFORT.STATIC]: "ionrift-library.settings.cameraMotionComfort.choices.static"
+        },
+        default: CAMERA_COMFORT.FULL,
+        onChange: (mode) => {
+            if (mode !== CAMERA_COMFORT.FULL) {
+                ViewportService.resetTransform();
+            }
+            globalThis.game?.ionrift?.tokenLife?.AmbientCameraWander?.evaluateCombatState?.();
+            Hooks.callAll("ionrift.cameraMotionComfortChanged", mode);
+        }
+    });
+
+    game.settings.register(MODULE_ID, "cameraFlashComfort", {
+        name: "ionrift-library.settings.cameraFlashComfort.name",
+        hint: "ionrift-library.settings.cameraFlashComfort.hint",
+        scope: "client",
+        config: true,
+        type: Boolean,
+        default: true,
+        onChange: (allowed) => {
+            if (!allowed) {
+                ViewportService.resetVignette();
+            }
+            Hooks.callAll("ionrift.cameraFlashComfortChanged", Boolean(allowed));
+        }
+    });
+
     game.settings.register(MODULE_ID, "devOverlayRegistry", {
         scope: "world",
         config: false,
@@ -390,6 +427,7 @@ Hooks.once("ready", async () => {
     await reclaimOverlaySettings();
 
     RollRequestService.init();
+    ViewportService.initSocket();
 
     terrainRegistry.loadImported();
     Hooks.callAll("ionrift.terrainsReady", terrainRegistry);
