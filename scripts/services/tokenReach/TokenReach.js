@@ -235,6 +235,43 @@ function armsReachApi() {
 }
 
 /**
+ * Test whether a wall or closed barrier blocks the segment between two canvas points.
+ * Uses Foundry's active polygon backend when initialized; returns false in headless
+ * environments where no collision backend is mounted.
+ *
+ * @param {{ x: number, y: number }|null} origin
+ * @param {{ x: number, y: number }|null} dest
+ * @param {Token|object|null|undefined} [targetToken]
+ * @param {string} [collisionType="move"]
+ * @returns {boolean}
+ */
+function hasWallCollision(origin, dest, targetToken = null, collisionType = "move") {
+    if (!origin || !dest) return false;
+    const type = typeof collisionType === "string" && collisionType ? collisionType : "move";
+    const backend = globalThis.CONFIG?.Canvas?.polygonBackends?.[type]
+        ?? globalThis.ClockwiseSweepPolygon
+        ?? null;
+    if (typeof backend?.testCollision !== "function") return false;
+
+    let testDest = dest;
+    const targetDoc = targetToken?.document ?? targetToken;
+    if (targetDoc && (targetDoc.documentName === "Wall" || Array.isArray(targetDoc.c))) {
+        const dx = origin.x - dest.x;
+        const dy = origin.y - dest.y;
+        const len = Math.hypot(dx, dy);
+        if (len > 2) {
+            testDest = { x: dest.x + (dx / len), y: dest.y + (dy / len) };
+        }
+    }
+
+    try {
+        return Boolean(backend.testCollision(origin, testDest, { type, mode: "any" }));
+    } catch {
+        return false;
+    }
+}
+
+/**
  * @param {Token|object|null|undefined} sourceToken
  * @param {Token|object|null|undefined} targetToken
  * @param {object} [options]
@@ -290,27 +327,58 @@ function measureFallbackReach(sourceToken, targetToken, options = {}) {
     try {
         const measured = canvas.grid.measurePath([origin, dest], { gridSpaces: useGrid });
         distance = Number(measured?.distance ?? 0);
-        spaces = Number(measured?.spaces ?? measured?.distance ?? 0);
+        if (measured?.spaces !== undefined && measured?.spaces !== null) {
+            spaces = Number(measured.spaces);
+        } else {
+            const gridDistance = Number(canvas.grid.distance ?? 5) || 5;
+            spaces = distance / gridDistance;
+        }
     } catch {
         const dx = dest.x - origin.x;
         const dy = dest.y - origin.y;
-        distance = Math.hypot(dx, dy);
+        const pxDist = Math.hypot(dx, dy);
         const gridSize = canvas.grid.size ?? 100;
-        spaces = distance / gridSize;
+        const gridDistance = Number(canvas.grid.distance ?? 5) || 5;
+        spaces = pxDist / gridSize;
+        distance = spaces * gridDistance;
     }
 
-    const ok = useGrid
+    const withinDistance = useGrid
         ? spaces <= allowedSpaces
         : distance <= maxDistance;
 
+    if (!withinDistance) {
+        return {
+            ok: false,
+            provider: "ionrift-library",
+            distance,
+            spaces,
+            maxDistance,
+            maxSquares: allowedSpaces,
+            reason: "distance"
+        };
+    }
+
+    if (options.checkWalls && hasWallCollision(origin, dest, targetToken, options.collisionType)) {
+        return {
+            ok: false,
+            provider: "ionrift-library",
+            distance,
+            spaces,
+            maxDistance,
+            maxSquares: allowedSpaces,
+            reason: "blocked"
+        };
+    }
+
     return {
-        ok,
+        ok: true,
         provider: "ionrift-library",
         distance,
         spaces,
         maxDistance,
         maxSquares: allowedSpaces,
-        reason: ok ? null : "distance"
+        reason: null
     };
 }
 
@@ -322,6 +390,9 @@ function measureFallbackReach(sourceToken, targetToken, options = {}) {
 export function reachFailureMessage(result, options = {}) {
     if (result?.ok) return "";
     if (options.message) return options.message;
+    if (result?.reason === "blocked") {
+        return "Blocked by a wall or obstacle.";
+    }
     if (result?.reason === "elevation") {
         return "Too far above or below to reach.";
     }
@@ -356,6 +427,8 @@ export function shouldBypassReach(options = {}) {
  * @param {number} [options.maxDistance] Scene-unit cap; overrides squares when set.
  * @param {boolean} [options.useGrid] Measure on the grid path.
  * @param {boolean} [options.bypass] Force pass/fail regardless of user role.
+ * @param {boolean} [options.checkWalls] Reject targets blocked by a wall or closed door.
+ * @param {string} [options.collisionType] Foundry wall collision type ("move", "sight", "light", "sound").
  * @param {string} [options.message] Custom failure message for callers.
  * @returns {TokenReachResult}
  */
@@ -406,6 +479,17 @@ export function canReachToken(sourceToken, targetToken, options = {}) {
         try {
             const ok = Boolean(api.isReachable(sourceToken, targetToken, maxDistance, useGrid));
             if (ok) {
+                if (options.checkWalls && hasWallCollision(tokenCenterPoint(sourceToken), tokenCenterPoint(targetToken), targetToken, options.collisionType)) {
+                    return {
+                        ok: false,
+                        provider: "ionrift-library",
+                        distance: null,
+                        spaces: null,
+                        maxDistance,
+                        maxSquares,
+                        reason: "blocked"
+                    };
+                }
                 return {
                     ok: true,
                     provider: "arms-reach",
