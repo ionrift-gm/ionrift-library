@@ -43,6 +43,9 @@ import { IonriftSystemAdapter } from "../services/systems/IonriftSystemAdapter.j
 import { PartyRoster } from "../services/party/PartyRoster.js";
 import { TerrainRegistry, terrainRegistry, normalizeTerrainCategory } from "../services/terrain/TerrainRegistry.js";
 import { MapDefinitionService } from "../services/scene/MapDefinitionService.js";
+import { SCENE_INIT_HOOKS, SceneInitService } from "../services/scene/SceneInitService.js";
+import { SceneTabInitBadge } from "../services/scene/SceneTabInitBadge.js";
+import { SceneInitApp } from "../apps/scene/SceneInitApp.js";
 import {
     MAP_DEFINITION_FLAG,
     MAP_DEFINITION_HOOKS,
@@ -117,6 +120,8 @@ export function createLibraryContext() {
     observeDiceSoNice();
     ViewportService.init();
     ensureJournalSurfaceStylesheet();
+    SceneInitService.setAppLauncher((scene) => SceneInitApp.open(scene));
+    SceneTabInitBadge.init();
     const ctx = {
         MODULE_ID,
         MODULE_LABEL,
@@ -197,7 +202,19 @@ export function createLibraryContext() {
         openEntityManifest: () => new ClassifierValidatorApp().render(true),
         EntityManifestApp: ClassifierValidatorApp,
         ClassifierValidatorApp,
-        openTokenManifest: (opts) => new AvatarManifestApp(opts).render(true),
+        openTokenManifest: (opts = {}) => {
+            const existing = Object.values(ui?.windows || {}).find(w => w instanceof AvatarManifestApp);
+            if (existing) {
+                if (opts.initialTab) existing.activeTab = opts.initialTab;
+                if (opts.initialSpecies) existing.filterSpecies = opts.initialSpecies;
+                if (opts.initialArchetype) existing.filterArchetype = opts.initialArchetype;
+                if (opts.selectedDeficitSlot !== undefined) existing.selectedDeficitSlot = opts.selectedDeficitSlot;
+                existing.currentPage = 1;
+                existing.bringToTop?.();
+                return existing.render(true);
+            }
+            return new AvatarManifestApp(opts).render(true);
+        },
         openAvatarManifest: (opts) => new AvatarManifestApp(opts).render(true),
         tokenRegistry: AvatarRegistryService,
         avatarRegistry: AvatarRegistryService,
@@ -222,6 +239,11 @@ export function createLibraryContext() {
         MAP_STATUS,
         MAP_SCALE_DEFINITIONS,
         MAP_ENCLOSURE_DEFINITIONS,
+        sceneInit: SceneInitService,
+        SceneInitService,
+        SceneInitApp,
+        SCENE_INIT_HOOKS,
+        openSceneInit: (scene) => SceneInitApp.open(scene),
         enrichment: ItemEnrichmentEngine,
         cloud: CloudRelayService,
         bugReport: BugReportService,

@@ -695,6 +695,33 @@ export class AvatarRegistryService {
         return resolveTokensFor.call(this, species, roleOrArchetype, options);
     }
 
+    /**
+     * Returns an explicit author-minted presentation ("fem" | "masc") ONLY when the token
+     * record carries explicit presentation metadata/tags. Returns null for untagged,
+     * local-pack, or androgynous tokens so zero assumptions are ever made about art.
+     * @param {string} path
+     * @returns {"fem"|"masc"|null}
+     */
+    static getTokenPresentation(path) {
+        if (!path || typeof path !== "string") return null;
+        const catalog = this.getCatalog({ clone: false });
+        if (!catalog) return null;
+        const key = this._findCatalogKey(path, catalog);
+        const token = key ? catalog[key] : null;
+        if (!token) return null;
+
+        const id = String(token.identity || "").trim().toLowerCase();
+        const tags = Array.isArray(token.tags)
+            ? token.tags.map(t => String(t || "").trim().toLowerCase().replace(/^#+/, ""))
+            : [];
+
+        const hasFem = id === "feminine" || id === "fem" || tags.includes("feminine");
+        const hasMasc = id === "masculine" || id === "masc" || tags.includes("masculine");
+        if (hasFem && !hasMasc) return "fem";
+        if (hasMasc && !hasFem) return "masc";
+        return null;
+    }
+
     static getTokenHealth(species, roleOrArchetype, options = {}) {
         return evaluateTokenHealth.call(this, species, roleOrArchetype, options);
     }

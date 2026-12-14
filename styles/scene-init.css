@@ -1,0 +1,857 @@
+/* ==========================================================================
+   Ionrift Scene Initialization HUD Trigger & Step Workflow (`SceneInitApp`)
+   ========================================================================== */
+
+/* ── Top-Left Scene Navigation Trigger (Foundry v14 & v12/v13) ── */
+.ionrift-scene-tab-pill {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: 6px;
+    margin-right: 4px;
+    padding: 0 9px;
+    height: 24px;
+    border-radius: 6px;
+    background: linear-gradient(180deg, rgba(32, 24, 52, 0.94) 0%, rgba(18, 13, 32, 0.96) 100%);
+    border: 1px solid rgba(196, 160, 220, 0.48);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 4px 12px rgba(0, 0, 0, 0.38);
+    backdrop-filter: blur(8px);
+    color: #efe2ff;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    pointer-events: all;
+    flex: 0 0 auto;
+    transition: background 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.ionrift-scene-tab-pill:hover,
+.ionrift-scene-tab-pill:focus-visible {
+    background: linear-gradient(180deg, rgba(64, 40, 104, 0.96) 0%, rgba(36, 22, 62, 0.98) 100%);
+    border-color: rgba(216, 180, 254, 0.85);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 0 10px rgba(155, 89, 182, 0.45);
+    color: #ffffff;
+    outline: none;
+}
+
+.ionrift-scene-tab-pill i {
+    font-size: 10px;
+    color: #d8b4fe;
+}
+
+/* Foundry v14 vertical nav: dock outside to the right of the 24x24 expand caret so scene titles keep full width */
+#scene-navigation > .ionrift-scene-tab-pill.is-docked-beside-nav {
+    position: absolute;
+    top: 4px;
+    left: calc(100% + 6px);
+    margin: 0;
+    z-index: 20;
+}
+
+.ionrift-scene-tab-pips {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    margin-left: 2px;
+}
+
+.ionrift-scene-tab-pip {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(196, 160, 220, 0.42);
+    border: 1px solid rgba(216, 180, 254, 0.65);
+}
+
+.ionrift-scene-tab-pip.is-ready {
+    background: #10b981;
+    border-color: #6ee7b7;
+    box-shadow: 0 0 5px rgba(16, 185, 129, 0.65);
+}
+
+/* Compact dot on non-viewed tabs so expanded navigation lists stay tidy */
+.ionrift-scene-tab-pill.is-compact-dot {
+    padding: 3px;
+    height: auto;
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+}
+
+.ionrift-scene-tab-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #c084fc;
+    box-shadow: 0 0 6px rgba(192, 132, 252, 0.75);
+}
+
+@keyframes ionriftSceneInitPulse {
+    0%, 100% {
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 0 0 rgba(192, 132, 252, 0.0);
+        border-color: rgba(196, 160, 220, 0.48);
+    }
+    50% {
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 0 12px 2px rgba(192, 132, 252, 0.55);
+        border-color: rgba(233, 213, 255, 0.95);
+    }
+}
+
+.ionrift-scene-tab-pill.is-pulsing {
+    animation: ionriftSceneInitPulse 1.5s ease-in-out 4;
+}
+
+/* ── Window Header Accent Fix & Hard 540px Ceiling ── */
+.application.ionrift-scene-init-window {
+    max-height: min(76vh, 540px);
+}
+
+.application.ionrift-scene-init-window .window-header {
+    border-bottom: 1px solid rgba(168, 85, 247, 0.38) !important;
+}
+
+.application.ionrift-window.ionrift-scene-init-window .window-header h1,
+.application.ionrift-window.ionrift-scene-init-window .window-header h2,
+.application.ionrift-window.ionrift-scene-init-window .window-header .window-title {
+    border-bottom: none !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    margin: 0 !important;
+}
+
+.application.ionrift-window.ionrift-scene-init-window .window-header .window-title::after,
+.application.ionrift-window.ionrift-scene-init-window .window-header .window-title::before {
+    display: none !important;
+    content: none !important;
+}
+
+.application.ionrift-scene-init-window .window-header::after {
+    right: 0 !important;
+    width: 100% !important;
+}
+
+.application.ionrift-scene-init-window .window-content {
+    padding: 0 !important;
+    overflow: hidden;
+}
+
+.ionrift-scene-init {
+    display: flex;
+    flex-direction: column;
+    max-height: min(72vh, 500px);
+    font-family: var(--font-primary, "Signika", sans-serif);
+}
+
+/* ── Nuclear Button Reset Inside Workflow ── */
+.ionrift-scene-init .scene-init-step-tab,
+.ionrift-scene-init .scene-init-scale-card,
+.ionrift-scene-init .scene-init-choice-pill,
+.ionrift-scene-init .scene-init-tag-pill,
+.ionrift-scene-init .scene-init-cast-toggle,
+.ionrift-scene-init .scene-init-cast-disp-btn,
+.ionrift-scene-init .scene-init-cast-locate-btn,
+.ionrift-scene-init .scene-init-ghost-link,
+.ionrift-scene-init .scene-init-btn {
+    all: unset !important;
+}
+
+/* ── Horizontal Module-Conditional Step Breadcrumb Rail ── */
+.ionrift-scene-init .scene-init-rail-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 14px;
+    background: rgba(8, 6, 16, 0.55);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    flex: 0 0 auto;
+}
+
+.ionrift-scene-init .scene-init-rail-steps {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 5px;
+    min-width: 0;
+    overflow-x: auto;
+}
+
+.ionrift-scene-init .step-rail-sep {
+    font-size: 9px;
+    color: rgba(255, 255, 255, 0.24);
+    flex: 0 0 auto;
+}
+
+.ionrift-scene-init .scene-init-step-tab {
+    box-sizing: border-box !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    min-height: 30px !important;
+    padding: 4px 10px !important;
+    border-radius: 6px !important;
+    background: rgba(255, 255, 255, 0.04) !important;
+    border: 1px solid rgba(255, 255, 255, 0.09) !important;
+    color: rgba(226, 220, 240, 0.72) !important;
+    font-size: 11.5px !important;
+    font-weight: 600 !important;
+    white-space: nowrap !important;
+    cursor: pointer !important;
+    transition: background 140ms ease, border-color 140ms ease, color 140ms ease !important;
+}
+
+.ionrift-scene-init .scene-init-step-tab:hover {
+    background: rgba(155, 89, 182, 0.16) !important;
+    border-color: rgba(196, 160, 220, 0.35) !important;
+    color: #ffffff !important;
+}
+
+.ionrift-scene-init .scene-init-step-tab.is-selected {
+    background: rgba(155, 89, 182, 0.24) !important;
+    border-color: rgba(196, 160, 220, 0.65) !important;
+    color: #f5edff !important;
+    box-shadow: 0 0 10px rgba(155, 89, 182, 0.22) !important;
+}
+
+.ionrift-scene-init .scene-init-step-tab.is-verified {
+    background: rgba(16, 185, 129, 0.14) !important;
+    border-color: rgba(52, 211, 153, 0.48) !important;
+    color: #d1fae5 !important;
+}
+
+.ionrift-scene-init .scene-init-step-tab.is-verified.is-selected {
+    background: rgba(16, 185, 129, 0.24) !important;
+    border-color: rgba(110, 231, 183, 0.82) !important;
+    box-shadow: 0 0 10px rgba(16, 185, 129, 0.26) !important;
+    color: #ecfdf5 !important;
+}
+
+.ionrift-scene-init .step-node-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+    color: rgba(240, 236, 250, 0.88);
+    font-size: 10px;
+    font-weight: 700;
+    flex: 0 0 18px;
+}
+
+.ionrift-scene-init .scene-init-step-tab.is-selected .step-node-badge {
+    background: rgba(168, 85, 247, 0.45);
+    color: #ffffff;
+}
+
+.ionrift-scene-init .step-node-badge.is-green,
+.ionrift-scene-init .scene-init-step-tab.is-verified .step-node-badge {
+    background: #10b981 !important;
+    color: #052e16 !important;
+}
+
+.ionrift-scene-init .step-node-count {
+    padding: 1px 5px;
+    border-radius: 999px;
+    background: rgba(196, 160, 220, 0.2);
+    color: #e9d5ff;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.ionrift-scene-init .scene-init-rail-tally {
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: rgba(226, 220, 240, 0.8);
+    font-size: 10.5px;
+    font-weight: 700;
+    flex: 0 0 auto;
+}
+
+.ionrift-scene-init .scene-init-rail-tally.is-all-green {
+    background: rgba(16, 185, 129, 0.2);
+    border-color: rgba(52, 211, 153, 0.55);
+    color: #a7f3d0;
+}
+
+/* ── Active Step Stage Container (Single Scroll Authority, OLED Glass 2.0) ── */
+.ionrift-scene-init .scene-init-stage-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 14px;
+}
+
+.ionrift-scene-init .scene-init-stage-surface {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px;
+    border-radius: 8px;
+    background: linear-gradient(180deg, rgba(28, 21, 48, 0.92) 0%, rgba(15, 11, 28, 0.96) 100%);
+    border: 1px solid rgba(196, 160, 220, 0.16);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+.ionrift-scene-init .scene-init-stage-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.ionrift-scene-init .scene-init-stage-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #f3e8ff;
+    letter-spacing: 0.02em;
+}
+
+.ionrift-scene-init .scene-init-stage-title i {
+    color: #c084fc;
+}
+
+.ionrift-scene-init .scene-init-live-readout {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(155, 89, 182, 0.16);
+    border: 1px solid rgba(196, 160, 220, 0.36);
+    color: #e9d5ff;
+    font-size: 11px;
+    font-weight: 600;
+    flex: 0 0 auto;
+}
+
+.ionrift-scene-init .scene-init-live-readout.is-green {
+    background: rgba(16, 185, 129, 0.18);
+    border-color: rgba(52, 211, 153, 0.52);
+    color: #a7f3d0;
+}
+
+.ionrift-scene-init .scene-init-field-block {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.ionrift-scene-init .scene-init-subhead {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: rgba(196, 160, 220, 0.86);
+}
+
+.ionrift-scene-init .scene-init-pill-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+/* ── 4-Up Hand-Crafted Vector Map Scale Cards ── */
+.ionrift-scene-init .scene-init-scale-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.ionrift-scene-init .scene-init-scale-card {
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 4px !important;
+    padding: 7px 6px 8px !important;
+    border-radius: 7px !important;
+    background: rgba(255, 255, 255, 0.04) !important;
+    border: 1px solid rgba(255, 255, 255, 0.11) !important;
+    color: rgba(226, 220, 240, 0.78) !important;
+    text-align: center !important;
+    cursor: pointer !important;
+    transition: background 140ms ease, border-color 140ms ease, box-shadow 140ms ease, color 140ms ease !important;
+}
+
+.ionrift-scene-init .scene-init-scale-card:hover {
+    background: rgba(155, 89, 182, 0.14) !important;
+    border-color: rgba(196, 160, 220, 0.42) !important;
+    color: #f8f5ff !important;
+}
+
+.ionrift-scene-init .scene-init-scale-card.is-active {
+    background: linear-gradient(180deg, rgba(155, 89, 182, 0.3) 0%, rgba(91, 33, 182, 0.24) 100%) !important;
+    border-color: rgba(216, 180, 254, 0.85) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 0 12px rgba(155, 89, 182, 0.28) !important;
+    color: #ffffff !important;
+}
+
+.ionrift-scene-init .scale-card-art {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 44px;
+    padding: 2px 3px;
+    border-radius: 5px;
+    background: rgba(7, 5, 14, 0.58);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    color: rgba(196, 182, 222, 0.78);
+    transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.ionrift-scene-init .scene-init-scale-card:hover .scale-card-art {
+    color: #e9d5ff;
+    border-color: rgba(196, 160, 220, 0.22);
+}
+
+.ionrift-scene-init .scene-init-scale-card.is-active .scale-card-art {
+    background: rgba(16, 10, 32, 0.78);
+    border-color: rgba(216, 180, 254, 0.35);
+    color: #e9d5ff;
+}
+
+.ionrift-scene-init .scale-card-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.ionrift-scene-init .scene-init-scale-card.is-active .svg-token-primary,
+.ionrift-scene-init .scene-init-scale-card.is-active .svg-token-fill,
+.ionrift-scene-init .scene-init-scale-card.is-active .svg-pin,
+.ionrift-scene-init .scene-init-scale-card.is-active .svg-venue-roof,
+.ionrift-scene-init .scene-init-scale-card.is-active .svg-accent-path,
+.ionrift-scene-init .scene-init-scale-card.is-active .svg-accent-soft {
+    color: #f0abfc;
+}
+
+.ionrift-scene-init .scale-card-title {
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #f5f2ff;
+    margin-top: 2px;
+    white-space: nowrap;
+}
+
+.ionrift-scene-init .scale-card-sub {
+    font-size: 10px;
+    font-weight: 500;
+    line-height: 1.15;
+    color: rgba(210, 200, 232, 0.68);
+    white-space: nowrap;
+}
+
+.ionrift-scene-init .scene-init-scale-card.is-active .scale-card-sub {
+    color: rgba(243, 232, 255, 0.9);
+}
+
+.ionrift-scene-init .scene-init-choice-pill {
+    box-sizing: border-box !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    min-height: 32px !important;
+    padding: 5px 11px !important;
+    border-radius: 6px !important;
+    background: rgba(255, 255, 255, 0.05) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    color: rgba(236, 232, 246, 0.84) !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    cursor: pointer !important;
+    transition: background 140ms ease, border-color 140ms ease, color 140ms ease !important;
+}
+
+.ionrift-scene-init .scene-init-choice-pill:hover {
+    background: rgba(155, 89, 182, 0.16) !important;
+    border-color: rgba(196, 160, 220, 0.42) !important;
+    color: #ffffff !important;
+}
+
+.ionrift-scene-init .scene-init-choice-pill.is-active {
+    background: linear-gradient(180deg, rgba(155, 89, 182, 0.34) 0%, rgba(109, 40, 217, 0.28) 100%) !important;
+    border-color: rgba(216, 180, 254, 0.78) !important;
+    color: #faf5ff !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 0 10px rgba(155, 89, 182, 0.26) !important;
+}
+
+/* ── Custom Glass Select (Zero Native Bleed, Matching Font & Chevron) ── */
+.ionrift-scene-init .scene-init-biome-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-top: 2px;
+}
+
+.ionrift-scene-init .scene-init-select-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    flex: 1 1 auto;
+    max-width: 240px;
+}
+
+.ionrift-scene-init .scene-init-glass-select {
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    width: 100% !important;
+    height: 32px !important;
+    padding: 0 30px 0 10px !important;
+    border-radius: 6px !important;
+    background: rgba(8, 6, 16, 0.78) !important;
+    border: 1px solid rgba(196, 160, 220, 0.32) !important;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.45) !important;
+    color: #f1ecf8 !important;
+    font-family: inherit !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    cursor: pointer !important;
+}
+
+.ionrift-scene-init .scene-init-glass-select:hover,
+.ionrift-scene-init .scene-init-glass-select:focus {
+    border-color: rgba(216, 180, 254, 0.72) !important;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.45), 0 0 8px rgba(155, 89, 182, 0.25) !important;
+    outline: none !important;
+}
+
+.ionrift-scene-init .scene-init-glass-select option {
+    background: #140f24;
+    color: #f1ecf8;
+}
+
+.ionrift-scene-init .scene-init-select-chevron {
+    position: absolute;
+    right: 10px;
+    font-size: 10px;
+    color: #c4a0dc;
+    pointer-events: none;
+}
+
+/* ── Sound & Terrain Tag Chips (>= 28px Hitboxes) ── */
+.ionrift-scene-init .scene-init-tag-cloud {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.ionrift-scene-init .scene-init-tag-pill {
+    box-sizing: border-box !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    min-height: 28px !important;
+    padding: 4px 11px !important;
+    border-radius: 999px !important;
+    background: rgba(255, 255, 255, 0.05) !important;
+    border: 1px solid rgba(255, 255, 255, 0.11) !important;
+    color: rgba(228, 222, 240, 0.8) !important;
+    font-size: 11.5px !important;
+    font-weight: 500 !important;
+    cursor: pointer !important;
+    transition: background 120ms ease, border-color 120ms ease, color 120ms ease !important;
+}
+
+.ionrift-scene-init .scene-init-tag-pill:hover {
+    background: rgba(155, 89, 182, 0.16) !important;
+    border-color: rgba(196, 160, 220, 0.4) !important;
+    color: #ffffff !important;
+}
+
+.ionrift-scene-init .scene-init-tag-pill.is-active {
+    background: rgba(155, 89, 182, 0.28) !important;
+    border-color: rgba(216, 180, 254, 0.72) !important;
+    color: #faf5ff !important;
+}
+
+.ionrift-scene-init .scene-init-tag-pill.is-vibe.is-active {
+    background: rgba(20, 184, 166, 0.22) !important;
+    border-color: rgba(94, 234, 212, 0.62) !important;
+    color: #ccfbf1 !important;
+}
+
+/* ── Step 3: Cast & Pins (56x56 Portrait, Custom Glass Check, Isolated Drag Handle) ── */
+.ionrift-scene-init .scene-init-cast-caption {
+    font-size: 11.5px;
+    color: rgba(220, 212, 236, 0.74);
+    margin-top: -4px;
+}
+
+.ionrift-scene-init .scene-init-cast-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.ionrift-scene-init .scene-init-cast-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: rgba(8, 6, 16, 0.58);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.ionrift-scene-init .scene-init-cast-row.is-placed {
+    background: rgba(16, 185, 129, 0.1);
+    border-color: rgba(52, 211, 153, 0.38);
+}
+
+.ionrift-scene-init .scene-init-cast-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+.ionrift-scene-init .scene-init-cast-toggle {
+    box-sizing: border-box !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 28px !important;
+    height: 28px !important;
+    border-radius: 6px !important;
+    background: rgba(255, 255, 255, 0.05) !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+    color: transparent !important;
+    font-size: 12px !important;
+    cursor: pointer !important;
+    flex: 0 0 28px !important;
+    transition: background 130ms ease, border-color 130ms ease, color 130ms ease !important;
+}
+
+.ionrift-scene-init .scene-init-cast-toggle:hover {
+    border-color: rgba(196, 160, 220, 0.6) !important;
+}
+
+.ionrift-scene-init .scene-init-cast-toggle.is-checked {
+    background: rgba(155, 89, 182, 0.32) !important;
+    border-color: rgba(216, 180, 254, 0.8) !important;
+    color: #f5edff !important;
+}
+
+.ionrift-scene-init .scene-init-cast-toggle.is-placed {
+    background: rgba(16, 185, 129, 0.28) !important;
+    border-color: rgba(52, 211, 153, 0.7) !important;
+    color: #a7f3d0 !important;
+    cursor: default !important;
+}
+
+.ionrift-scene-init .scene-init-cast-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 8px;
+    object-fit: cover;
+    border: 1px solid rgba(196, 160, 220, 0.38);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+    background: rgba(0, 0, 0, 0.5);
+    flex: 0 0 56px;
+}
+
+.ionrift-scene-init .scene-init-cast-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+.ionrift-scene-init .scene-init-cast-name {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #f8f5ff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ionrift-scene-init .scene-init-cast-sub {
+    font-size: 11.5px;
+    color: rgba(214, 206, 230, 0.74);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ionrift-scene-init .scene-init-cast-right {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-left: auto;
+    flex: 0 0 auto;
+}
+
+.ionrift-scene-init .scene-init-cast-disp-btn,
+.ionrift-scene-init .scene-init-cast-locate-btn {
+    box-sizing: border-box !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    min-height: 28px !important;
+    padding: 0 10px !important;
+    border-radius: 6px !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    background: rgba(255, 255, 255, 0.06) !important;
+    color: rgba(235, 230, 245, 0.9) !important;
+}
+
+.ionrift-scene-init .scene-init-cast-locate-btn {
+    background: rgba(16, 185, 129, 0.2) !important;
+    border-color: rgba(52, 211, 153, 0.55) !important;
+    color: #a7f3d0 !important;
+}
+
+.ionrift-scene-init .scene-init-cast-disp-btn.disp-friendly {
+    background: rgba(16, 185, 129, 0.18) !important;
+    border-color: rgba(52, 211, 153, 0.48) !important;
+    color: #a7f3d0 !important;
+}
+
+.ionrift-scene-init .scene-init-cast-disp-btn.disp-neutral {
+    background: rgba(148, 163, 184, 0.16) !important;
+    border-color: rgba(203, 213, 225, 0.36) !important;
+    color: #e2e8f0 !important;
+}
+
+.ionrift-scene-init .scene-init-cast-disp-btn.disp-hostile {
+    background: rgba(239, 68, 68, 0.18) !important;
+    border-color: rgba(248, 113, 113, 0.48) !important;
+    color: #fecaca !important;
+}
+
+.ionrift-scene-init .scene-init-cast-drag-chip {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 28px;
+    padding: 0 10px;
+    border-radius: 6px;
+    background: rgba(155, 89, 182, 0.2);
+    border: 1px dashed rgba(196, 160, 220, 0.55);
+    color: #e9d5ff;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: grab;
+    user-select: none;
+}
+
+.ionrift-scene-init .scene-init-cast-drag-chip:hover {
+    background: rgba(155, 89, 182, 0.34);
+    border-style: solid;
+    color: #ffffff;
+}
+
+/* ── Footer & Distinct CTA Hierarchy ── */
+.ionrift-scene-init .scene-init-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(8, 6, 16, 0.65);
+    flex: 0 0 auto;
+}
+
+.ionrift-scene-init .scene-init-footer-left,
+.ionrift-scene-init .scene-init-footer-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.ionrift-scene-init .scene-init-ghost-link {
+    box-sizing: border-box !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    min-height: 30px !important;
+    padding: 0 8px !important;
+    border-radius: 6px !important;
+    color: rgba(214, 206, 230, 0.62) !important;
+    font-size: 11.5px !important;
+    font-weight: 500 !important;
+    cursor: pointer !important;
+}
+
+.ionrift-scene-init .scene-init-ghost-link:hover {
+    color: #f3e8ff !important;
+    background: rgba(255, 255, 255, 0.05) !important;
+}
+
+.ionrift-scene-init .scene-init-btn {
+    box-sizing: border-box !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    min-height: 32px !important;
+    padding: 0 12px !important;
+    border-radius: 6px !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+    transition: background 140ms ease, border-color 140ms ease, box-shadow 140ms ease !important;
+}
+
+.ionrift-scene-init .scene-init-btn.is-secondary {
+    background: rgba(255, 255, 255, 0.06) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    color: rgba(236, 232, 246, 0.86) !important;
+}
+
+.ionrift-scene-init .scene-init-btn.is-secondary:hover {
+    background: rgba(255, 255, 255, 0.11) !important;
+    border-color: rgba(255, 255, 255, 0.25) !important;
+    color: #ffffff !important;
+}
+
+.ionrift-scene-init .scene-init-btn.is-primary-step {
+    background: linear-gradient(180deg, rgba(155, 89, 182, 0.38) 0%, rgba(109, 40, 217, 0.46) 100%) !important;
+    border: 1px solid rgba(216, 180, 254, 0.72) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 2px 10px rgba(109, 40, 217, 0.3) !important;
+    color: #faf5ff !important;
+    min-height: 34px !important;
+    padding: 0 14px !important;
+}
+
+.ionrift-scene-init .scene-init-btn.is-primary-step:hover {
+    background: linear-gradient(180deg, rgba(168, 85, 247, 0.5) 0%, rgba(124, 58, 237, 0.58) 100%) !important;
+    border-color: #f3e8ff !important;
+    box-shadow: 0 0 12px rgba(168, 85, 247, 0.45) !important;
+}
+
+.ionrift-scene-init .scene-init-btn.is-emerald-cta {
+    background: linear-gradient(180deg, rgba(16, 185, 129, 0.36) 0%, rgba(5, 150, 105, 0.52) 100%) !important;
+    border: 1px solid rgba(110, 231, 183, 0.76) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 2px 12px rgba(5, 150, 105, 0.35) !important;
+    color: #ecfdf5 !important;
+    min-height: 34px !important;
+    padding: 0 15px !important;
+}
+
+.ionrift-scene-init .scene-init-btn.is-emerald-cta:hover {
+    background: linear-gradient(180deg, rgba(16, 185, 129, 0.5) 0%, rgba(5, 150, 105, 0.68) 100%) !important;
+    border-color: #a7f3d0 !important;
+    box-shadow: 0 0 14px rgba(16, 185, 129, 0.48) !important;
+}

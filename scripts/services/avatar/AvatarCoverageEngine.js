@@ -105,10 +105,21 @@ export function resolveTokensFor(species, roleOrArchetype, options = {}) {
         }
     }
 
+    let excludedNorm = null;
+    if (options?.excludePaths) {
+        const rawList = options.excludePaths instanceof Set
+            ? Array.from(options.excludePaths)
+            : (Array.isArray(options.excludePaths) ? options.excludePaths : []);
+        if (rawList.length > 0) {
+            excludedNorm = new Set(rawList.map(p => this._normalizePath(p)).filter(Boolean));
+        }
+    }
+
     const candidates = Object.values(catalog).filter(token => {
         if (!token || token.isBlacklisted) return false;
         if (this.isFolderBanned(token.path, bannedFolders)) return false;
         if (discountNonCurated && !token.isManual) return false;
+        if (excludedNorm && excludedNorm.has(this._normalizePath(token.path))) return false;
         return true;
     });
     if (candidates.length === 0) return [];
@@ -240,10 +251,21 @@ export function evaluateTokenHealth(species, roleOrArchetype, options = {}) {
         }
     }
 
+    let excludedNorm = null;
+    if (options?.excludePaths) {
+        const rawList = options.excludePaths instanceof Set
+            ? Array.from(options.excludePaths)
+            : (Array.isArray(options.excludePaths) ? options.excludePaths : []);
+        if (rawList.length > 0) {
+            excludedNorm = new Set(rawList.map(p => this._normalizePath(p)).filter(Boolean));
+        }
+    }
+
     const candidates = Object.values(catalog).filter(token => {
         if (!token || token.isBlacklisted) return false;
         if (this.isFolderBanned(token.path, bannedFolders)) return false;
         if (discountNonCurated && !token.isManual) return false;
+        if (excludedNorm && excludedNorm.has(this._normalizePath(token.path))) return false;
         return true;
     });
 

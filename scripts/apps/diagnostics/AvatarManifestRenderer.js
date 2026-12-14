@@ -185,6 +185,57 @@ export async function buildManifestData() {
         const status = game.ionrift?.library?.getSubsystemStatus?.("tokenManifest");
         const isStandby = status ? !status.isActive : false;
 
+        const canShowGenerativeUi = Boolean(
+            typeof game !== "undefined"
+            && game.user?.isGM
+            && game.modules?.get?.("ionrift-cloud")?.active
+            && game.modules?.get?.("ionrift-generative")?.active
+            && (typeof game.ionrift?.generative?.isUiAvailable === "function"
+                ? game.ionrift.generative.isUiAvailable({ requireVisual: true })
+                : !String(game.system?.id || "").toLowerCase().includes("daggerheart"))
+        );
+
+        const resolveSelectedSlot = (cov) => {
+            if (cov?.matrix) {
+                for (const row of Object.values(cov.matrix)) {
+                    for (const cell of Object.values(row || {})) {
+                        if (cell?.isSelectedDeficit) delete cell.isSelectedDeficit;
+                    }
+                }
+            }
+            if (cov?.casteMatrix) {
+                for (const row of Object.values(cov.casteMatrix)) {
+                    for (const cell of Object.values(row || {})) {
+                        if (cell?.isSelectedDeficit) delete cell.isSelectedDeficit;
+                    }
+                }
+            }
+            if (!canShowGenerativeUi || !this.selectedDeficitSlot?.species) return null;
+
+            const sp = this.selectedDeficitSlot.species;
+            const arch = this.selectedDeficitSlot.archetype;
+            const caste = this.selectedDeficitSlot.caste || null;
+            const cellRef = caste
+                ? cov?.casteMatrix?.[sp]?.[caste]
+                : cov?.matrix?.[sp]?.[arch];
+            if (!cellRef) return null;
+
+            cellRef.isSelectedDeficit = true;
+            const count = Number(cellRef.count) || 0;
+            const target = Number(cellRef.target) || 10;
+            const cap = (s) => s ? s.charAt(0).toUpperCase() + s.slice(1) : "";
+            return {
+                species: sp,
+                speciesLabel: cap(sp),
+                archetype: arch,
+                archetypeLabel: cellRef.label || cap(arch),
+                caste,
+                count,
+                target,
+                isDeficit: count < target
+            };
+        };
+
         // ---------------------------------------------------------------
         // Fast-path: Coverage Intelligence Tab
         // Skips folder tree construction, catalog filtering, and token pagination
@@ -192,6 +243,7 @@ export async function buildManifestData() {
         if (isTabCoverage) {
             coverage = AvatarRegistryService.getCoverageReport(undefined, { discountNonCurated: this.discountNonCurated });
             this._cachedCoverage = coverage;
+            const selectedSlot = resolveSelectedSlot(coverage);
 
             return {
                 activeTab: this.activeTab,
@@ -201,6 +253,9 @@ export async function buildManifestData() {
                 isTabFolders: false,
                 discountNonCurated: this.discountNonCurated,
                 coverage,
+                canShowGenerativeUi,
+                canMintGenerative: canShowGenerativeUi,
+                selectedSlot,
                 watchFolders,
                 watchFolderEntries: [],
                 folderTree: [],
@@ -522,6 +577,29 @@ export async function buildManifestData() {
             };
         });
 
+        const selectedSlot = resolveSelectedSlot(coverage);
+
+        let curationSlot = null;
+        if (
+            canShowGenerativeUi
+            && hasSpecies
+            && this.filterSpecies !== "generic"
+            && hasArchetype
+        ) {
+            const cellRef = coverage?.matrix?.[this.filterSpecies]?.[this.filterArchetype];
+            const count = Number(cellRef?.count ?? totalItems) || 0;
+            const target = Number(cellRef?.target) || 10;
+            if (count < target) {
+                curationSlot = {
+                    species: this.filterSpecies,
+                    archetype: this.filterArchetype,
+                    count,
+                    target,
+                    isDeficit: true
+                };
+            }
+        }
+
         return {
             activeTab: this.activeTab,
             isStandby,
@@ -544,6 +622,10 @@ export async function buildManifestData() {
             archetypeOptions: CANONICAL_ARCHETYPES,
             tokens: paginatedTokens,
             hasTokenCompositor: Boolean(typeof game !== "undefined" && game.ionrift?.incubator?.tokenCompositor),
+            canShowGenerativeUi,
+            canMintGenerative: canShowGenerativeUi,
+            selectedSlot,
+            curationSlot,
             selectedCount: this.selectedPaths.size,
             blacklistedCount: coverage.blacklistedTokens || 0,
             curatedCount: coverage.manualTokens || 0,

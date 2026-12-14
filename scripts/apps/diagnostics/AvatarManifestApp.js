@@ -14,14 +14,15 @@ export class AvatarManifestApp extends FormApplication {
     constructor(options = {}) {
         super(null, options);
         this.activeTab = options.initialTab || "coverage"; // "coverage" | "curation" | "folders"
-        this.filterQuery = "";
-        this.filterSpecies = "all";
-        this.filterArchetype = "all";
-        this.filterStatus = "all"; // "all" | "thin" | "manual" | "blacklisted"
+        this.filterQuery = options.initialQuery || "";
+        this.filterSpecies = options.initialSpecies || "all";
+        this.filterArchetype = options.initialArchetype || "all";
+        this.filterStatus = options.initialStatus || "all"; // "all" | "thin" | "manual" | "blacklisted"
         this.selectedFolder = "";
         this.scopedFolder = "";
         this.sidebarWidth = options?.sidebarWidth || 280;
         this.selectedPaths = new Set();
+        this.selectedDeficitSlot = options.selectedDeficitSlot || null; // Strictly single-slot { species, archetype, caste } (no batch AI queuing)
         this.currentPage = 1;
         this.itemsPerPage = 40;
         this.expandedFolders = new Set();
@@ -39,20 +40,16 @@ export class AvatarManifestApp extends FormApplication {
         this._sortedCatalogTokens = null;
         this._cachedFolderTreeStructure = null;
 
-        // Reactive listener for live token minting from Avatar Studio
+        // Reactive listener for live token minting and consent state updates
         this._onAvatarRegistryUpdated = (_data) => {
             this.invalidateCache();
             if (this.rendered) this.render();
         };
+        this._onGenerativeConsentChanged = () => {
+            if (this.rendered) this.render();
+        };
         Hooks.on("ionrift.avatarRegistryUpdated", this._onAvatarRegistryUpdated);
-    }
-
-    /** @override */
-    async close(options = {}) {
-        if (this._onAvatarRegistryUpdated) {
-            Hooks.off("ionrift.avatarRegistryUpdated", this._onAvatarRegistryUpdated);
-        }
-        return super.close(options);
+        Hooks.on("ionrift.generativeConsentChanged", this._onGenerativeConsentChanged);
     }
 
     /**
@@ -82,7 +79,14 @@ export class AvatarManifestApp extends FormApplication {
         // No auto-save on form submit
     }
 
+    /** @override */
     async close(options = {}) {
+        if (this._onAvatarRegistryUpdated) {
+            Hooks.off("ionrift.avatarRegistryUpdated", this._onAvatarRegistryUpdated);
+        }
+        if (this._onGenerativeConsentChanged) {
+            Hooks.off("ionrift.generativeConsentChanged", this._onGenerativeConsentChanged);
+        }
         if (this._loupeTimer) {
             clearTimeout(this._loupeTimer);
             this._loupeTimer = null;

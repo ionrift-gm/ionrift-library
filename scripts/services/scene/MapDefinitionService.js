@@ -136,11 +136,15 @@ export class MapDefinitionService {
     }
 
     static _hasOverheadRoofLayers(scene) {
+        const roofStack = readFlag(scene, "ionrift-cartographer", "roofStack");
+        if (roofStack && Array.isArray(roofStack.segments) && roofStack.segments.length > 0) {
+            return true;
+        }
         const stack = readFlag(scene, "ionrift-cartographer", "layerStack");
         if (Array.isArray(stack) && stack.some((l) => /roof|canopy|overhead/i.test(String(l?.role ?? l?.type ?? l?.id ?? "")))) {
             return true;
         }
-        if (stack && typeof stack === "object" && (stack.roof || stack.canopy || stack.overhead)) {
+        if (stack && typeof stack === "object" && (stack.roof || stack.canopy || stack.overhead || stack.roofSrc || stack.canopySrc || stack.overheadSrc)) {
             return true;
         }
         const tiles = getCollectionList(scene?.tiles);

@@ -98,6 +98,36 @@
                 </div>
             </div>
 
+            {{#if canShowGenerativeUi}}
+            <!-- Single-Slot Deficit Action Bar (Strictly 1-by-1 explicit invocation; zero batch AI rendering) -->
+            <div class="coverage-deficit-bar {{#if selectedSlot}}has-selection{{/if}}">
+                <div class="coverage-deficit-info">
+                    {{#if selectedSlot}}
+                    <i class="fas fa-crosshairs" style="color:#c084fc;"></i>
+                    <span class="coverage-deficit-title">
+                        {{localize "ionrift-library.avatarManifest.fillSelectedDeficitSelectedLabel" species=selectedSlot.speciesLabel archetype=selectedSlot.archetypeLabel count=selectedSlot.count target=selectedSlot.target}}
+                    </span>
+                    <button type="button" class="clear-selected-deficit-btn" title="{{localize "ionrift-library.avatarManifest.fillSelectedDeficitClearTooltip"}}">
+                        <i class="fas fa-times"></i>
+                    </button>
+                    {{else}}
+                    <i class="fas fa-hand-pointer" style="color:#a78bfa;"></i>
+                    <span class="coverage-deficit-hint">{{localize "ionrift-library.avatarManifest.fillSelectedDeficitHint"}}</span>
+                    {{/if}}
+                </div>
+                <div class="coverage-deficit-actions">
+                    {{#if selectedSlot}}
+                    <button type="button" class="ionrift-btn view-selected-slot-curation-btn">
+                        <i class="fas fa-tags"></i> {{localize "ionrift-library.avatarManifest.fillSelectedDeficitViewCuration" count=selectedSlot.count}}
+                    </button>
+                    {{/if}}
+                    <button type="button" class="ionrift-btn is-primary fill-selected-deficit-btn" {{#unless selectedSlot}}disabled{{/unless}}
+                        title="{{#if selectedSlot}}{{localize "ionrift-library.avatarManifest.mintDeficitTooltip" species=selectedSlot.speciesLabel archetype=selectedSlot.archetypeLabel}}{{else}}{{localize "ionrift-library.avatarManifest.fillSelectedDeficitHint"}}{{/if}}">
+                        <i class="fas fa-palette"></i> {{localize "ionrift-library.avatarManifest.fillSelectedDeficitButton"}}
+                    </button>
+                </div>
+            </div>
+            {{/if}}
             <!-- Heatmap Matrix Table Card -->
             <div class="matrix-table-card">
                 <table class="manifest-matrix-table">
@@ -156,7 +186,7 @@
                             {{#each ../../coverage.archetypes as |arch|}}
                             {{#with (lookup (lookup ../../../coverage.matrix species) arch) as |cell|}}
                             <td style="padding:4px; text-align:center;">
-                                <div class="matrix-cell status-{{cell.status}}" data-species="{{species}}" data-archetype="{{arch}}"
+                                <div class="matrix-cell status-{{cell.status}}{{#if cell.isSelectedDeficit}} is-selected-deficit{{/if}}" data-species="{{species}}" data-archetype="{{arch}}"
                                     title="{{localize "ionrift-library.avatarManifest.matrixCellTooltip" species=species archetype=arch count=cell.count credited=cell.credited target=cell.target}}">
                                     {{cell.count}}
                                 </div>
@@ -341,7 +371,7 @@
                                     </span>
                                 </td>
                                 <td style="padding:4px;">
-                                    <div class="matrix-cell status-{{cell.status}}" data-species="{{cSpecies}}" data-caste="{{cell.id}}" data-archetype="{{#if cell.bridgeTo}}{{cell.bridgeTo}}{{else}}{{cell.id}}{{/if}}"
+                                    <div class="matrix-cell status-{{cell.status}}{{#if cell.isSelectedDeficit}} is-selected-deficit{{/if}}" data-species="{{cSpecies}}" data-caste="{{cell.id}}" data-archetype="{{#if cell.bridgeTo}}{{cell.bridgeTo}}{{else}}{{cell.id}}{{/if}}"
                                         title="{{localize "ionrift-library.avatarManifest.matrixCellTooltip" species=cSpecies archetype=cell.label count=cell.count credited=cell.credited target=cell.target}}">
                                         {{cell.count}}
                                     </div>
@@ -537,6 +567,11 @@
                     </div>
 
                     <div style="display:flex; align-items:center; gap:6px;">
+                        {{#if curationSlot}}
+                        <button type="button" class="ionrift-btn is-primary mint-matrix-token-btn" title="{{localize "ionrift-library.avatarManifest.mintDeficitTooltip" species=curationSlot.species archetype=curationSlot.archetype}}">
+                            <i class="fas fa-palette"></i> {{localize "ionrift-library.avatarManifest.fillDeficitToolbarButton" count=curationSlot.count target=curationSlot.target}}
+                        </button>
+                        {{/if}}
                         <button type="button" id="manage-tags-btn" class="ionrift-btn batch-actions-btn" title="{{localize "ionrift-library.avatarManifest.manageTagsTooltip"}}">
                             <i class="fas fa-tags"></i> {{localize "ionrift-library.avatarManifest.manageTagsButton"}}
                         </button>
@@ -667,11 +702,13 @@
                                     <i class="fas fa-layer-group"></i> {{localize "ionrift-library.avatarManifest.viewAllWatchedFolders"}}
                                 </button>
                                 {{/if}}
+                                {{#if canMintGenerative}}
                                 {{#if filters.hasSpecies}}
                                 {{#if filters.hasArchetype}}
                                 <button type="button" class="mint-matrix-token-btn ionrift-btn" style="background:rgba(168,85,247,0.25); border:1px solid rgba(168,85,247,0.5); color:#d8b4fe;" title="{{localize "ionrift-library.avatarManifest.mintDeficitTooltip" species=filters.species archetype=filters.archetype}}">
                                     <i class="fas fa-palette"></i> {{localize "ionrift-library.avatarManifest.mintDeficitButton" species=filters.species archetype=filters.archetype}}
                                 </button>
+                                {{/if}}
                                 {{/if}}
                                 {{/if}}
                             </div>

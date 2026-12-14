@@ -63,55 +63,125 @@ export function bindManifestListeners(html) {
             this.render();
         });
 
-        // 2. Matrix Cell Click -> Jump to Curation pre-filtered (clearing stale folder filter!)
-        html.find(".matrix-cell").click(ev => {
+        const isGenerativeUiAvailable = () => Boolean(
+            typeof game !== "undefined"
+            && game.user?.isGM
+            && game.modules?.get?.("ionrift-cloud")?.active
+            && game.modules?.get?.("ionrift-generative")?.active
+            && (typeof game.ionrift?.generative?.isUiAvailable === "function"
+                ? game.ionrift.generative.isUiAvailable({ requireVisual: true })
+                : !String(game.system?.id || "").toLowerCase().includes("daggerheart"))
+        );
+
+        const launchSingleSlotWorkbench = async (species, roleOrArch, caste = null) => {
+            if (!isGenerativeUiAvailable()) return;
+            const openWorkbenchFn = game.ionrift?.generative?.openAvatarWorkbench || game.ionrift?.cloud?.openAvatarStudio;
+            if (typeof openWorkbenchFn !== "function") return;
+            const targetRole = roleOrArch || caste || "commoner";
+            await openWorkbenchFn({
+                mode: "matrix-gap-fill",
+                species: species || "human",
+                role: targetRole,
+                archetype: targetRole,
+                name: game.i18n.format("ionrift-library.avatarManifest.mintTokenName", {
+                    species: species || "human",
+                    role: targetRole
+                })
+            });
+        };
+
+        const jumpToCurationSlot = (species, archetype, caste = null) => {
+            if (!species) return;
+            this.activeTab = "curation";
+            this.selectedFolder = ""; // Avoid 0-result collisions
+            this.filterSpecies = species;
+            if (archetype) this.filterArchetype = archetype;
+            if (caste && !archetype) this.filterQuery = caste;
+            this.currentPage = 1;
+            this.render();
+        };
+
+        // 2. Matrix Cell Click:
+        // - When generative modules are active: single-click selects 1 slot for the Coverage action bar;
+        //   double-click jumps straight to Curation; Alt/Shift/Right-click opens Avatar Workbench for that 1 slot.
+        // - When generative modules are inactive (Zero-AI mode): single-click jumps directly to Curation.
+        html.find(".matrix-cell").click(async ev => {
             const species = $(ev.currentTarget).data("species");
             const archetype = $(ev.currentTarget).data("archetype");
-            const caste = $(ev.currentTarget).data("caste");
+            const caste = $(ev.currentTarget).data("caste") || null;
+            if (!species) return;
 
-            // Alt-click or Shift-click directly opens Avatar Studio in Matrix Gap-Fill mode!
-            if ((ev.altKey || ev.shiftKey) && typeof game.ionrift?.cloud?.openAvatarStudio === "function") {
-                ev.preventDefault();
-                ev.stopPropagation();
-                game.ionrift.cloud.openAvatarStudio({
-                    mode: "matrix-gap-fill",
-                    species: species,
-                    role: archetype || caste,
-                    archetype: archetype || caste,
-                    name: game.i18n.format("ionrift-library.avatarManifest.mintTokenName", { species, role: archetype || caste }),
-                    framing: "top-down"
-                });
+            if (isGenerativeUiAvailable()) {
+                if (ev.altKey || ev.shiftKey) {
+                    ev.preventDefault();
+                    ev.stopPropagation();
+                    this.selectedDeficitSlot = { species, archetype, caste };
+                    this.render();
+                    await launchSingleSlotWorkbench(species, archetype, caste);
+                    return;
+                }
+
+                const cur = this.selectedDeficitSlot;
+                const isSame = cur
+                    && cur.species === species
+                    && cur.archetype === archetype
+                    && (cur.caste || null) === caste;
+                this.selectedDeficitSlot = isSame ? null : { species, archetype, caste };
+                this.render();
                 return;
             }
 
-            if (species) {
-                this.activeTab = "curation";
-                this.selectedFolder = ""; // Avoid 0-result collisions
-                this.filterSpecies = species;
-                if (archetype) this.filterArchetype = archetype;
-                if (caste && !archetype) this.filterQuery = caste;
-                this.currentPage = 1;
-                this.render();
-            }
+            jumpToCurationSlot(species, archetype, caste);
         });
 
-        // 2b. Mint single token from empty curation filter alert
-        html.find(".mint-matrix-token-btn").click(ev => {
+        html.find(".matrix-cell").on("dblclick", ev => {
+            if (!isGenerativeUiAvailable()) return;
+            const species = $(ev.currentTarget).data("species");
+            const archetype = $(ev.currentTarget).data("archetype");
+            const caste = $(ev.currentTarget).data("caste") || null;
+            jumpToCurationSlot(species, archetype, caste);
+        });
+
+        html.find(".matrix-cell").on("contextmenu", async ev => {
+            if (!isGenerativeUiAvailable()) return;
+            const species = $(ev.currentTarget).data("species");
+            const archetype = $(ev.currentTarget).data("archetype");
+            const caste = $(ev.currentTarget).data("caste") || null;
+            if (!species) return;
+            ev.preventDefault();
+            ev.stopPropagation();
+            this.selectedDeficitSlot = { species, archetype, caste };
+            this.render();
+            await launchSingleSlotWorkbench(species, archetype, caste);
+        });
+
+        // 2a. Single-Slot Coverage Deficit Bar actions (strictly 1-by-1; zero batch AI rendering)
+        html.find(".fill-selected-deficit-btn").click(async ev => {
+            ev.preventDefault();
+            const sel = this.selectedDeficitSlot;
+            if (!sel?.species) return;
+            await launchSingleSlotWorkbench(sel.species, sel.archetype, sel.caste || null);
+        });
+
+        html.find(".view-selected-slot-curation-btn").click(ev => {
+            ev.preventDefault();
+            const sel = this.selectedDeficitSlot;
+            if (!sel?.species) return;
+            jumpToCurationSlot(sel.species, sel.archetype, sel.caste || null);
+        });
+
+        html.find(".clear-selected-deficit-btn").click(ev => {
+            ev.preventDefault();
+            this.selectedDeficitSlot = null;
+            this.render();
+        });
+
+        // 2b. Fill single deficit slot from Curation toolbar or empty-slot alert (strictly 1-by-1)
+        html.find(".mint-matrix-token-btn").click(async ev => {
             ev.preventDefault();
             const sp = this.filterSpecies !== "all" && this.filterSpecies !== "generic" ? this.filterSpecies : "human";
             const arch = this.filterArchetype !== "all" ? this.filterArchetype : "commoner";
-            if (typeof game.ionrift?.cloud?.openAvatarStudio === "function") {
-                game.ionrift.cloud.openAvatarStudio({
-                    mode: "matrix-gap-fill",
-                    species: sp,
-                    role: arch,
-                    archetype: arch,
-                    name: game.i18n.format("ionrift-library.avatarManifest.mintTokenName", { species: sp, role: arch }),
-                    framing: "top-down"
-                });
-            } else if (typeof ui !== "undefined" && ui.notifications) {
-                ui.notifications.warn(game.i18n.localize("ionrift-library.avatarManifest.notifyCloudRequired"));
-            }
+            await launchSingleSlotWorkbench(sp, arch, null);
         });
 
         // 3. Search & Filter controls

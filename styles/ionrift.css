@@ -250,9 +250,9 @@
 
 /* Headings within content */
 /* Scoped to real windows so inline uses of the class (chat cards) keep their own headings */
-.application.ionrift-window h1,
-.application.ionrift-window h2,
-.application.ionrift-window h3,
+.application.ionrift-window h1:not(.window-title),
+.application.ionrift-window h2:not(.window-title),
+.application.ionrift-window h3:not(.window-title),
 .window-app.ionrift-window h1,
 .window-app.ionrift-window h2,
 .window-app.ionrift-window h3,
@@ -5886,6 +5886,113 @@ button.cartographer-create-scene-btn:focus-visible,
     background: rgba(239, 68, 68, 0.15) !important;
     border: 1px solid rgba(248, 113, 113, 0.4) !important;
     color: #fca5a5 !important;
+}
+
+.avatar-manifest-app .matrix-cell.is-selected-deficit {
+    border: 2px solid #d8b4fe !important;
+    box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.45), 0 0 12px rgba(168, 85, 247, 0.65) !important;
+    transform: translateY(-1px);
+}
+
+/* Coverage Single-Slot Deficit Action Bar */
+.avatar-manifest-app .coverage-deficit-bar {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    padding: 8px 14px !important;
+    min-height: 40px !important;
+    background: rgba(18, 13, 34, 0.78) !important;
+    border: 1px solid rgba(168, 85, 247, 0.28) !important;
+    border-radius: 6px !important;
+    box-sizing: border-box !important;
+}
+
+.avatar-manifest-app .coverage-deficit-bar.has-selection {
+    background: rgba(34, 18, 64, 0.85) !important;
+    border-color: rgba(192, 132, 252, 0.65) !important;
+    box-shadow: 0 0 12px rgba(168, 85, 247, 0.22) !important;
+}
+
+.avatar-manifest-app .coverage-deficit-info {
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.6rem !important;
+    font-size: 0.82rem !important;
+    color: rgba(226, 232, 240, 0.88) !important;
+    min-width: 0 !important;
+}
+
+.avatar-manifest-app .coverage-deficit-title {
+    font-weight: 700 !important;
+    color: #f3e8ff !important;
+}
+
+.avatar-manifest-app .coverage-deficit-hint {
+    color: rgba(203, 213, 225, 0.82) !important;
+}
+
+.avatar-manifest-app .coverage-deficit-actions {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    flex-shrink: 0 !important;
+}
+
+.avatar-manifest-app .coverage-deficit-actions .ionrift-btn,
+.avatar-manifest-app .curation-batch-bar .mint-matrix-token-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 0.6rem !important;
+    height: 28px !important;
+    min-height: 28px !important;
+    padding: 0 1rem !important;
+    font-size: 0.78rem !important;
+    font-weight: 600 !important;
+    border-radius: 4px !important;
+    white-space: nowrap !important;
+    width: auto !important;
+    margin: 0 !important;
+}
+
+.avatar-manifest-app .coverage-deficit-actions .fill-selected-deficit-btn,
+.avatar-manifest-app .curation-batch-bar .mint-matrix-token-btn {
+    background: #4c1d95 !important;
+    border: 1px solid #a855f7 !important;
+    color: #f8fafc !important;
+}
+
+.avatar-manifest-app .coverage-deficit-actions .fill-selected-deficit-btn:hover:not(:disabled),
+.avatar-manifest-app .curation-batch-bar .mint-matrix-token-btn:hover:not(:disabled) {
+    background: #5b21b6 !important;
+    border-color: #d8b4fe !important;
+    color: #ffffff !important;
+}
+
+.avatar-manifest-app .coverage-deficit-actions .fill-selected-deficit-btn:disabled {
+    opacity: 0.45 !important;
+    cursor: not-allowed !important;
+}
+
+.avatar-manifest-app .clear-selected-deficit-btn {
+    all: unset !important;
+}
+
+.avatar-manifest-app .clear-selected-deficit-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 22px !important;
+    height: 22px !important;
+    border-radius: 4px !important;
+    color: #cbd5e1 !important;
+    background: rgba(255, 255, 255, 0.08) !important;
+    cursor: pointer !important;
+}
+
+.avatar-manifest-app .clear-selected-deficit-btn:hover {
+    color: #ffffff !important;
+    background: rgba(239, 68, 68, 0.35) !important;
 }
 
 /* Curation Multi-Select Batch Actions Bar */

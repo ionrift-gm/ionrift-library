@@ -25,6 +25,8 @@ import { SUBSYSTEM_DEFINITIONS, getSubsystemStatus } from "./data/subsystemDefin
 import { IgnitionService } from "./services/items/IgnitionService.js";
 import { OverlayService } from "./services/packs/OverlayService.js";
 import { OVERLAY_INDEX_REVISION_KEY } from "./services/packs/OverlayIndexService.js";
+import { SCENE_INIT_HOOKS, SceneInitService } from "./services/scene/SceneInitService.js";
+import { SceneTabInitBadge } from "./services/scene/SceneTabInitBadge.js";
 import {
     COMBAT_LIFECYCLE_HOOKS,
     CombatStateHelper,
@@ -431,6 +433,10 @@ Hooks.once("ready", async () => {
 
     terrainRegistry.loadImported();
     Hooks.callAll("ionrift.terrainsReady", terrainRegistry);
+
+    SceneInitService.markWorldBooted();
+    Hooks.callAll(SCENE_INIT_HOOKS.READY, SceneInitService);
+    SceneTabInitBadge.scheduleRefresh();
 
     PartyRoster.migrateFromRespite().catch(e =>
         Logger.warn("Library", "PartyRoster migration check failed:", e)

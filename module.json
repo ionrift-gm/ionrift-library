@@ -25,7 +25,8 @@
                    "styles/roll-request.css",
                    "styles/pack-registry.css",
                    "styles/chat-surface.css",
-                   "styles/journal-surface.css"
+                   "styles/journal-surface.css",
+                   "styles/scene-init.css"
                ],
     "relationships":  {
                           "requires":  [

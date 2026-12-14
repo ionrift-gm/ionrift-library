@@ -275,9 +275,26 @@ export class TokenArtResolver {
             }
         }
 
+        let excludedSet = null;
+        if (options?.excludePaths) {
+            const list = options.excludePaths instanceof Set
+                ? Array.from(options.excludePaths)
+                : (Array.isArray(options.excludePaths) ? options.excludePaths : []);
+            if (list.length > 0) {
+                excludedSet = new Set(list.map(p => AvatarRegistryService._normalizePath(p)).filter(Boolean));
+            }
+        }
+        const filterAvailable = (arr) => {
+            if (!Array.isArray(arr) || arr.length === 0) return [];
+            if (!excludedSet) return arr;
+            return arr.filter(p => !excludedSet.has(AvatarRegistryService._normalizePath(p)));
+        };
+
         // 0. Curated Avatar Registry Query (Highest priority: GMs hand-picked or auto-cataloged tokens)
         try {
-            const registryTokens = AvatarRegistryService.getTokensFor(speciesKey, archetypeKey || roleKey, options);
+            const registryTokens = filterAvailable(
+                AvatarRegistryService.getTokensFor(speciesKey, archetypeKey || roleKey, options)
+            );
             if (registryTokens.length > 0) {
                 return this._pickRandom(registryTokens);
             }
@@ -298,43 +315,49 @@ export class TokenArtResolver {
 
         // 1. Exact Species + Exact Role Title: tokens/ionrift/{species}/{role}/
         if (roleKey) {
-            const exact = this._getFilesFromCache(`${root}/${speciesKey}/${roleFolderKey}`)
-                || this._getFilesFromCache(`${root}/${speciesKey}/${roleKey}`);
+            const exact = filterAvailable(
+                this._getFilesFromCache(`${root}/${speciesKey}/${roleFolderKey}`)
+                || this._getFilesFromCache(`${root}/${speciesKey}/${roleKey}`)
+            );
             if (exact.length > 0) return this._pickRandom(exact);
         }
 
         // 2. Exact Species + Canonical Archetype: tokens/ionrift/{species}/{archetype}/
         if (archetypeKey) {
-            const canonSpecies = this._getFilesFromCache(`${root}/${speciesKey}/${archetypeKey}`);
+            const canonSpecies = filterAvailable(this._getFilesFromCache(`${root}/${speciesKey}/${archetypeKey}`));
             if (canonSpecies.length > 0) return this._pickRandom(canonSpecies);
         }
 
         // 3. Species Root Loose Files: tokens/ionrift/{species}/
-        const speciesLoose = this._getFilesFromCache(`${root}/${speciesKey}`);
+        const speciesLoose = filterAvailable(this._getFilesFromCache(`${root}/${speciesKey}`));
         if (speciesLoose.length > 0) return this._pickRandom(speciesLoose);
 
         // 4. Generic Species + Exact Role Title: tokens/ionrift/generic/{role}/ (ONLY for generic queries or allowCrossSpecies)
         if ((speciesKey === "generic" || options?.allowCrossSpecies) && roleKey) {
-            const genericRole = this._getFilesFromCache(`${root}/generic/${roleFolderKey}`)
-                || this._getFilesFromCache(`${root}/generic/${roleKey}`);
+            const genericRole = filterAvailable(
+                this._getFilesFromCache(`${root}/generic/${roleFolderKey}`)
+                || this._getFilesFromCache(`${root}/generic/${roleKey}`)
+            );
             if (genericRole.length > 0) return this._pickRandom(genericRole);
         }
 
         // 5. Generic Species + Canonical Archetype: tokens/ionrift/generic/{archetype}/
         if ((speciesKey === "generic" || options?.allowCrossSpecies) && archetypeKey) {
-            const genericCanon = this._getFilesFromCache(`${root}/generic/${archetypeKey}`);
+            const genericCanon = filterAvailable(this._getFilesFromCache(`${root}/generic/${archetypeKey}`));
             if (genericCanon.length > 0) return this._pickRandom(genericCanon);
         }
 
         // 6. Generic Root Loose Files: tokens/ionrift/generic/
         if (speciesKey === "generic" || options?.allowCrossSpecies) {
-            const genericLoose = this._getFilesFromCache(`${root}/generic`);
+            const genericLoose = filterAvailable(this._getFilesFromCache(`${root}/generic`));
             if (genericLoose.length > 0) return this._pickRandom(genericLoose);
         }
 
         // 7. Overlay Pack Art (Installed Content Overlays)
         const overlayArt = this._resolveOverlayArt(speciesKey, archetypeKey);
-        if (overlayArt) return overlayArt;
+        if (overlayArt && (!excludedSet || !excludedSet.has(AvatarRegistryService._normalizePath(overlayArt)))) {
+            return overlayArt;
+        }
 
         // 8. Foundry Default Art (icons/svg/mystery-man.svg)
         return this.FALLBACK;
