@@ -46,6 +46,7 @@ export class AvatarPersistenceService {
         }
         this._globalCuration = null;
         this._speciesCache = null;
+        this._deletedCurationPaths = new Set();
         this._isDirty = false;
         this._isSpeciesDirty = false;
     }
@@ -185,12 +186,17 @@ export class AvatarPersistenceService {
     static persistCurationDebounced(catalog = {}, ignoredTags = null) {
         this._globalCuration = this._globalCuration || this.getDefaultCuration();
         this._globalCuration.curatedTokens = this._globalCuration.curatedTokens || {};
+        this._deletedCurationPaths = this._deletedCurationPaths || new Set();
 
         const extracted = this.extractCuratedTokens(catalog);
         for (const path of Object.keys(catalog)) {
             if (extracted[path]) {
                 this._globalCuration.curatedTokens[path] = extracted[path];
+                this._deletedCurationPaths.delete(path);
             } else {
+                if (this._globalCuration.curatedTokens[path]) {
+                    this._deletedCurationPaths.add(path);
+                }
                 delete this._globalCuration.curatedTokens[path];
             }
         }
@@ -226,10 +232,27 @@ export class AvatarPersistenceService {
 
         if (!this._isDirty || !this._globalCuration) return true;
 
+        // Non-clobbering disk merge: preserve any tokens appended externally (e.g. CLI batch seeder or another open world)
+        try {
+            const disk = await PlatformHelper.readDataJson(this.CURATION_PATH);
+            if (disk && typeof disk === "object" && disk.curatedTokens) {
+                const merged = { ...disk.curatedTokens, ...(this._globalCuration.curatedTokens || {}) };
+                if (this._deletedCurationPaths?.size) {
+                    for (const delPath of this._deletedCurationPaths) {
+                        delete merged[delPath];
+                    }
+                }
+                this._globalCuration.curatedTokens = merged;
+            }
+        } catch {
+            // Proceed with in-memory state if disk read fails
+        }
+
         this._globalCuration.lastModified = new Date().toISOString();
         const success = await PlatformHelper.writeDataJson(this.CURATION_PATH, this._globalCuration);
         if (success) {
             this._isDirty = false;
+            if (this._deletedCurationPaths) this._deletedCurationPaths.clear();
         }
         return success;
     }
