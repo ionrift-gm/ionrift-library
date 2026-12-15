@@ -66,6 +66,7 @@ export class AvatarPersistenceService {
                     version: data.version || 1,
                     lastModified: data.lastModified || new Date().toISOString(),
                     ignoredTags: Array.isArray(data.ignoredTags) ? data.ignoredTags : [],
+                    purgedPaths: Array.isArray(data.purgedPaths) ? data.purgedPaths : [],
                     curatedTokens: data.curatedTokens || {}
                 };
                 return this._globalCuration;
@@ -150,6 +151,11 @@ export class AvatarPersistenceService {
         if (!source || !source.curatedTokens) return catalog;
 
         const curated = source.curatedTokens;
+        if (Array.isArray(source.purgedPaths)) {
+            for (const p of source.purgedPaths) {
+                if (!curated[p]) delete catalog[p];
+            }
+        }
         for (const [path, curatedRecord] of Object.entries(curated)) {
             if (!curatedRecord) continue;
 
@@ -236,13 +242,19 @@ export class AvatarPersistenceService {
         try {
             const disk = await PlatformHelper.readDataJson(this.CURATION_PATH);
             if (disk && typeof disk === "object" && disk.curatedTokens) {
-                const merged = { ...disk.curatedTokens, ...(this._globalCuration.curatedTokens || {}) };
+                const purgedSet = new Set(Array.isArray(disk.purgedPaths) ? disk.purgedPaths : []);
+                const currentMem = { ...(this._globalCuration.curatedTokens || {}) };
+                for (const p of purgedSet) {
+                    delete currentMem[p];
+                }
+                const merged = { ...disk.curatedTokens, ...currentMem };
                 if (this._deletedCurationPaths?.size) {
                     for (const delPath of this._deletedCurationPaths) {
                         delete merged[delPath];
                     }
                 }
                 this._globalCuration.curatedTokens = merged;
+                this._globalCuration.purgedPaths = Array.from(purgedSet);
             }
         } catch {
             // Proceed with in-memory state if disk read fails
