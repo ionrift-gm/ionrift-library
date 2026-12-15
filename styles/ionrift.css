@@ -5680,12 +5680,12 @@ button.cartographer-create-scene-btn:focus-visible,
 .avatar-manifest-app .coverage-guidance-banner {
     display: flex !important;
     flex-direction: column !important;
-    gap: 8px !important;
+    gap: 7px !important;
     background: linear-gradient(180deg, rgba(32, 25, 56, 0.8) 0%, rgba(18, 14, 34, 0.9) 100%) !important;
     border: 1px solid rgba(168, 85, 247, 0.35) !important;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 4px 14px rgba(0, 0, 0, 0.4) !important;
     border-radius: 8px !important;
-    padding: 8px 14px !important;
+    padding: 7px 12px !important;
     flex-shrink: 0 !important;
 }
 
@@ -5693,29 +5693,49 @@ button.cartographer-create-scene-btn:focus-visible,
     display: flex !important;
     align-items: center !important;
     justify-content: space-between !important;
-    gap: 12px !important;
+    gap: 10px !important;
+    flex-wrap: nowrap !important;
 }
 
 .avatar-manifest-app .guidance-hint {
     display: flex !important;
     align-items: center !important;
-    gap: 8px !important;
-    font-size: 0.82rem !important;
-    color: rgba(220, 210, 250, 0.95) !important;
+    gap: 7px !important;
+    font-size: 0.78rem !important;
+    color: rgba(220, 210, 250, 0.92) !important;
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+}
+
+.avatar-manifest-app .guidance-hint-text {
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+}
+
+.avatar-manifest-app .guidance-filter-controls {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    flex: 0 0 auto !important;
 }
 
 .avatar-manifest-app .discount-checkbox-pill {
     display: inline-flex !important;
     align-items: center !important;
-    gap: 6px !important;
+    gap: 5px !important;
+    height: 28px !important;
+    min-height: 28px !important;
+    max-height: 28px !important;
     cursor: pointer !important;
-    font-size: 0.76rem !important;
+    font-size: 0.74rem !important;
     font-weight: 600 !important;
     color: #d8b4fe !important;
-    background: rgba(140, 110, 240, 0.15) !important;
-    border: 1px solid rgba(168, 85, 247, 0.4) !important;
-    border-radius: 4px !important;
-    padding: 3px 8px !important;
+    background: rgba(140, 110, 240, 0.14) !important;
+    border: 1px solid rgba(168, 85, 247, 0.38) !important;
+    border-radius: 5px !important;
+    padding: 0 9px !important;
+    box-sizing: border-box !important;
     user-select: none !important;
     flex-shrink: 0 !important;
     white-space: nowrap !important;
@@ -5724,13 +5744,74 @@ button.cartographer-create-scene-btn:focus-visible,
 }
 
 .avatar-manifest-app .discount-checkbox-pill:hover {
-    background: rgba(140, 110, 240, 0.25) !important;
-    border-color: rgba(192, 132, 252, 0.7) !important;
+    background: rgba(140, 110, 240, 0.24) !important;
+    border-color: rgba(192, 132, 252, 0.68) !important;
 }
 
-.avatar-manifest-app .discount-checkbox-pill input {
+.avatar-manifest-app .discount-checkbox-pill.is-town-scoped {
+    background: rgba(16, 185, 129, 0.18) !important;
+    border-color: rgba(52, 211, 153, 0.55) !important;
+    color: #a7f3d0 !important;
+}
+
+.avatar-manifest-app .discount-checkbox-pill input[type="checkbox"] {
+    width: 14px !important;
+    height: 14px !important;
+    min-width: 14px !important;
+    max-width: 14px !important;
     margin: 0 !important;
+    flex: 0 0 14px !important;
     accent-color: #8b5cf6 !important;
+    cursor: pointer !important;
+}
+
+.avatar-manifest-app .discount-checkbox-pill.is-town-scoped input[type="checkbox"] {
+    accent-color: #10b981 !important;
+}
+
+.avatar-manifest-app .roster-select-pill {
+    position: relative !important;
+    padding: 0 8px 0 9px !important;
+    cursor: pointer !important;
+}
+
+.avatar-manifest-app .roster-select-caret {
+    font-size: 0.62rem !important;
+    color: #c084fc !important;
+    pointer-events: none !important;
+    margin-left: -2px !important;
+}
+
+.avatar-manifest-app .roster-pill-prefix {
+    font-size: 0.74rem !important;
+    color: rgba(203, 213, 225, 0.85) !important;
+}
+
+.avatar-manifest-app select.manifest-inline-select,
+.avatar-manifest-app #manifest-roster-profile {
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    height: 24px !important;
+    min-height: 24px !important;
+    line-height: 24px !important;
+    font-size: 0.74rem !important;
+    font-weight: 600 !important;
+    padding: 0 4px 0 2px !important;
+    margin: 0 !important;
+    width: auto !important;
+    background: transparent !important;
+    background-image: none !important;
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    color: #f8fafc !important;
+    cursor: pointer !important;
+}
+
+.avatar-manifest-app select.manifest-inline-select option,
+.avatar-manifest-app #manifest-roster-profile option {
+    background: #120e22 !important;
+    color: #f8fafc !important;
 }
 
 .avatar-manifest-app .guidance-deck-legend {
@@ -5777,11 +5858,11 @@ button.cartographer-create-scene-btn:focus-visible,
 }
 
 .avatar-manifest-app table.manifest-matrix-table th {
-    padding: 6px 2px !important;
-    font-size: 0.65rem !important;
+    padding: 6px 1px !important;
+    font-size: 0.58rem !important;
     font-weight: 700 !important;
     text-transform: uppercase !important;
-    letter-spacing: 0.02em !important;
+    letter-spacing: 0.01em !important;
     color: #c4b5fd !important;
     border-bottom: 1px solid rgba(140, 110, 240, 0.3) !important;
     white-space: nowrap !important;
@@ -5800,7 +5881,10 @@ button.cartographer-create-scene-btn:focus-visible,
 }
 
 .avatar-manifest-app table.manifest-matrix-table th.archetype-col {
-    min-width: 52px !important;
+    min-width: 54px !important;
+    padding: 6px 0 !important;
+    font-size: 0.58rem !important;
+    letter-spacing: 0 !important;
     cursor: help !important;
     text-align: center !important;
 }
@@ -5822,18 +5906,454 @@ button.cartographer-create-scene-btn:focus-visible,
     text-align: center !important;
 }
 
-.avatar-manifest-app .species-name-cell {
+.avatar-manifest-app table.manifest-matrix-table th.species-name-cell,
+.avatar-manifest-app table.manifest-matrix-table td.species-name-cell {
     text-align: left !important;
-    padding-left: 12px !important;
+    padding: 5px 6px 5px 10px !important;
     font-weight: 700 !important;
     color: #ffffff !important;
-    font-size: 0.82rem !important;
-    width: 112px !important;
+    width: 142px !important;
+    max-width: 142px !important;
+    overflow: hidden !important;
 }
 
-.avatar-manifest-app .coverage-pct-cell {
-    width: 66px !important;
+.avatar-manifest-app table.manifest-matrix-table th.species-name-cell {
+    font-size: 0.58rem !important;
+    color: #c4b5fd !important;
+    padding: 6px 6px 6px 10px !important;
+}
+
+.avatar-manifest-app table.manifest-matrix-table td.species-name-cell {
+    font-size: 0.82rem !important;
+}
+
+.avatar-manifest-app table.manifest-matrix-table th.coverage-pct-cell,
+.avatar-manifest-app table.manifest-matrix-table td.coverage-pct-cell {
+    width: 62px !important;
+    max-width: 62px !important;
+    padding: 4px 2px !important;
     text-align: center !important;
+    overflow: hidden !important;
+}
+
+/* Flush-Left Species Hierarchy & Quiet Progressive Micro-Icons */
+.avatar-manifest-app .species-cell-inner {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 4px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+}
+
+.avatar-manifest-app .species-label-stack {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+}
+
+.avatar-manifest-app .species-name-line {
+    display: flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+}
+
+.avatar-manifest-app .species-name-text {
+    font-size: 0.82rem !important;
+    font-weight: 700 !important;
+    color: #ffffff !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+}
+
+.avatar-manifest-app .species-mini-badge {
+    font-size: 0.60rem !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    border-radius: 3px !important;
+    padding: 1px 4px !important;
+    line-height: 1.1 !important;
+    flex-shrink: 0 !important;
+}
+
+.avatar-manifest-app .species-mini-badge.is-homebrew {
+    background: rgba(168, 85, 247, 0.2) !important;
+    color: #c084fc !important;
+    border: 1px solid rgba(168, 85, 247, 0.4) !important;
+}
+
+.avatar-manifest-app .species-mini-badge.is-castes {
+    background: rgba(59, 130, 246, 0.2) !important;
+    color: #60a5fa !important;
+    border: 1px solid rgba(59, 130, 246, 0.4) !important;
+}
+
+.avatar-manifest-app .species-sub-line {
+    display: flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    margin-top: 2px !important;
+    max-width: 100% !important;
+}
+
+.avatar-manifest-app .species-token-sub {
+    font-size: 0.70rem !important;
+    font-weight: 400 !important;
+    color: rgba(175, 160, 220, 0.62) !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+    text-align: left !important;
+}
+
+.avatar-manifest-app .species-row-actions {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 2px !important;
+    flex: 0 0 auto !important;
+}
+
+.avatar-manifest-app button.species-micro-btn {
+    all: unset !important;
+    box-sizing: border-box !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 22px !important;
+    height: 22px !important;
+    min-width: 22px !important;
+    max-width: 22px !important;
+    flex: 0 0 22px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border-radius: 4px !important;
+    font-size: 0.70rem !important;
+    color: rgba(203, 192, 238, 0.28) !important;
+    cursor: pointer !important;
+    transition: color 0.14s ease, background-color 0.14s ease !important;
+}
+
+.avatar-manifest-app tr.species-matrix-row:hover button.species-micro-btn,
+.avatar-manifest-app button.species-micro-btn:focus-visible {
+    color: rgba(232, 224, 255, 0.82) !important;
+}
+
+.avatar-manifest-app button.species-micro-btn.demote-species-btn:hover {
+    background: rgba(234, 179, 8, 0.2) !important;
+    color: #fde047 !important;
+}
+
+.avatar-manifest-app button.species-micro-btn.hide-species-btn:hover {
+    background: rgba(248, 113, 113, 0.18) !important;
+    color: #fca5a5 !important;
+}
+
+/* Exotic Pool Collective Row & Drawer (Foundry button bleed immune) */
+.avatar-manifest-app table.manifest-matrix-table tbody tr.other-species-row {
+    background: rgba(88, 28, 135, 0.22) !important;
+    border-top: 2px solid rgba(168, 85, 247, 0.35) !important;
+    border-bottom: 1px solid rgba(168, 85, 247, 0.25) !important;
+    cursor: pointer !important;
+}
+
+.avatar-manifest-app table.manifest-matrix-table tbody tr.other-species-row:hover {
+    background: rgba(107, 33, 168, 0.3) !important;
+}
+
+.avatar-manifest-app .exotic-pool-title-line {
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    white-space: nowrap !important;
+}
+
+.avatar-manifest-app button.other-species-toggle-btn {
+    all: unset !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 16px !important;
+    height: 16px !important;
+    flex: 0 0 16px !important;
+    color: #c084fc !important;
+    font-size: 0.76rem !important;
+    cursor: pointer !important;
+}
+
+.avatar-manifest-app .exotic-pool-title-text {
+    color: #e9d5ff !important;
+    font-weight: 700 !important;
+    font-size: 0.82rem !important;
+    white-space: nowrap !important;
+}
+
+.avatar-manifest-app .exotic-pool-sub-count {
+    padding-left: 22px !important;
+    color: rgba(216, 180, 254, 0.72) !important;
+}
+
+.avatar-manifest-app td.exotic-pool-summary-cell {
+    padding: 6px 12px !important;
+    text-align: left !important;
+}
+
+.avatar-manifest-app .exotic-pool-summary-bar {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+}
+
+.avatar-manifest-app .exotic-pool-summary-left {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+}
+
+.avatar-manifest-app .exotic-pool-headline {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    color: #e9d5ff !important;
+    font-weight: 700 !important;
+    font-size: 0.80rem !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+}
+
+.avatar-manifest-app .exotic-pool-desc {
+    font-size: 0.74rem !important;
+    color: rgba(203, 194, 240, 0.72) !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+}
+
+.avatar-manifest-app .exotic-pool-summary-right {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    flex: 0 0 auto !important;
+}
+
+.avatar-manifest-app .exotic-pool-expand-pill {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    padding: 2px 8px !important;
+    border-radius: 4px !important;
+    background: rgba(168, 85, 247, 0.18) !important;
+    border: 1px solid rgba(168, 85, 247, 0.38) !important;
+    color: #e9d5ff !important;
+    font-size: 0.74rem !important;
+    font-weight: 600 !important;
+    white-space: nowrap !important;
+}
+
+.avatar-manifest-app td.exotic-species-drawer-td {
+    padding: 0 !important;
+    background: rgba(12, 9, 24, 0.94) !important;
+    border-bottom: 1px solid rgba(168, 85, 247, 0.3) !important;
+    text-align: left !important;
+}
+
+.avatar-manifest-app .exotic-species-drawer {
+    padding: 12px 14px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+}
+
+.avatar-manifest-app .exotic-drawer-header {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    gap: 12px !important;
+    border-bottom: 1px solid rgba(140, 110, 240, 0.18) !important;
+    padding-bottom: 8px !important;
+}
+
+.avatar-manifest-app .exotic-drawer-reservoir-pill {
+    font-size: 0.76rem !important;
+    color: rgba(216, 180, 254, 0.95) !important;
+    background: rgba(168, 85, 247, 0.15) !important;
+    border: 1px solid rgba(168, 85, 247, 0.32) !important;
+    border-radius: 4px !important;
+    padding: 4px 10px !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+}
+
+.avatar-manifest-app .exotic-cards-grid {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)) !important;
+    gap: 8px !important;
+}
+
+.avatar-manifest-app .exotic-species-card {
+    background: rgba(24, 18, 44, 0.88) !important;
+    border: 1px solid rgba(140, 110, 240, 0.26) !important;
+    border-radius: 6px !important;
+    padding: 9px 11px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 7px !important;
+}
+
+.avatar-manifest-app .exotic-card-footer {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    gap: 8px !important;
+    padding-top: 6px !important;
+    border-top: 1px solid rgba(140, 110, 240, 0.14) !important;
+}
+
+.avatar-manifest-app .exotic-card-actions {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    flex: 0 0 auto !important;
+}
+
+.avatar-manifest-app button.exotic-card-hide-btn {
+    all: unset !important;
+    box-sizing: border-box !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 26px !important;
+    height: 26px !important;
+    min-width: 26px !important;
+    max-width: 26px !important;
+    flex: 0 0 26px !important;
+    border-radius: 4px !important;
+    background: rgba(255, 255, 255, 0.05) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    color: #94a3b8 !important;
+    font-size: 0.72rem !important;
+    cursor: pointer !important;
+}
+
+.avatar-manifest-app button.exotic-card-hide-btn:hover {
+    background: rgba(248, 113, 113, 0.18) !important;
+    border-color: rgba(248, 113, 113, 0.45) !important;
+    color: #fecaca !important;
+}
+
+.avatar-manifest-app button.exotic-card-promote-btn,
+.avatar-manifest-app button.promote-species-btn {
+    all: unset !important;
+    box-sizing: border-box !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    width: auto !important;
+    min-width: 0 !important;
+    flex: 0 0 auto !important;
+    height: 26px !important;
+    padding: 0 9px !important;
+    font-size: 0.72rem !important;
+    font-weight: 600 !important;
+    background: rgba(168, 85, 247, 0.24) !important;
+    border: 1px solid rgba(168, 85, 247, 0.48) !important;
+    border-radius: 4px !important;
+    color: #e9d5ff !important;
+    white-space: nowrap !important;
+    cursor: pointer !important;
+}
+
+.avatar-manifest-app button.exotic-card-promote-btn:hover,
+.avatar-manifest-app button.promote-species-btn:hover {
+    background: rgba(168, 85, 247, 0.38) !important;
+    border-color: #d8b4fe !important;
+    color: #ffffff !important;
+}
+
+.avatar-manifest-app .exotic-hidden-bar {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    padding: 7px 10px !important;
+    border-radius: 6px !important;
+    background: rgba(15, 12, 28, 0.8) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+.avatar-manifest-app .exotic-hidden-chips {
+    display: flex !important;
+    align-items: center !important;
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+}
+
+.avatar-manifest-app .exotic-hidden-label {
+    font-size: 0.74rem !important;
+    font-weight: 600 !important;
+    color: #94a3b8 !important;
+}
+
+.avatar-manifest-app button.restore-species-btn {
+    all: unset !important;
+    box-sizing: border-box !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: auto !important;
+    min-width: 0 !important;
+    flex: 0 0 auto !important;
+    height: 24px !important;
+    padding: 0 9px !important;
+    font-size: 0.72rem !important;
+    font-weight: 600 !important;
+    background: rgba(56, 189, 248, 0.14) !important;
+    border: 1px solid rgba(56, 189, 248, 0.38) !important;
+    color: #bae6fd !important;
+    border-radius: 999px !important;
+    white-space: nowrap !important;
+    cursor: pointer !important;
+}
+
+.avatar-manifest-app button.restore-species-btn:hover {
+    background: rgba(56, 189, 248, 0.26) !important;
+    color: #ffffff !important;
+}
+
+.avatar-manifest-app button.reset-roster-overrides-btn {
+    all: unset !important;
+    box-sizing: border-box !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    width: auto !important;
+    min-width: 0 !important;
+    flex: 0 0 auto !important;
+    height: 26px !important;
+    padding: 0 9px !important;
+    font-size: 0.72rem !important;
+    font-weight: 600 !important;
+    background: rgba(255, 255, 255, 0.06) !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    color: #cbd5e1 !important;
+    border-radius: 4px !important;
+    white-space: nowrap !important;
+    cursor: pointer !important;
+}
+
+.avatar-manifest-app button.reset-roster-overrides-btn:hover {
+    background: rgba(255, 255, 255, 0.14) !important;
+    color: #ffffff !important;
 }
 
 /* Matrix Status Cells */

@@ -66,13 +66,36 @@
             <div class="coverage-guidance-banner">
                 <div class="guidance-deck-top">
                     <div class="guidance-hint">
-                        <i class="fas fa-info-circle text-violet-400" style="color:#a78bfa; font-size:1.05rem;"></i>
-                        <span>{{localize "ionrift-library.avatarManifest.guidanceHint"}}</span>
+                        <i class="fas fa-info-circle" style="color:#a78bfa; font-size:0.95rem; flex-shrink:0;"></i>
+                        <span class="guidance-hint-text">{{localize "ionrift-library.avatarManifest.guidanceHint"}}</span>
                     </div>
-                    <label class="discount-checkbox-pill" title="{{localize "ionrift-library.avatarManifest.discountNonCuratedTooltip"}}">
-                        <input type="checkbox" id="chk-discount-noncurated" class="ionrift-checkbox" {{#if discountNonCurated}}checked{{/if}} />
-                        <span>{{localize "ionrift-library.avatarManifest.discountNonCuratedLabel"}}</span>
-                    </label>
+                    <div class="guidance-filter-controls">
+                        {{#if rosterProfileChoices.length}}
+                        <label class="discount-checkbox-pill roster-select-pill" title="{{localize "ionrift-library.avatarManifest.rosterProfileTooltip"}}">
+                            <i class="fas fa-users" style="color:#a78bfa; font-size:0.8em;"></i>
+                            <span class="roster-pill-prefix">{{localize "ionrift-library.avatarManifest.rosterProfileLabel"}}</span>
+                            <select id="manifest-roster-profile" class="manifest-inline-select">
+                                {{#each rosterProfileChoices as |choice|}}
+                                <option value="{{choice.key}}" {{#if choice.selected}}selected{{/if}}>{{choice.label}}</option>
+                                {{/each}}
+                            </select>
+                            <i class="fas fa-chevron-down roster-select-caret"></i>
+                        </label>
+                        {{/if}}
+
+                        {{#if settlementScope.available}}
+                        <label class="discount-checkbox-pill town-scope-pill {{#if scopeActiveTown}}is-town-scoped{{/if}}" title="{{localize "ionrift-library.avatarManifest.scopeActiveTownTooltip" town=settlementScope.name}}">
+                            <input type="checkbox" id="chk-scope-active-town" class="ionrift-checkbox" {{#if scopeActiveTown}}checked{{/if}} />
+                            <i class="fas fa-landmark" style="font-size:0.78em; opacity:0.85;"></i>
+                            <span>{{localize "ionrift-library.avatarManifest.scopeActiveTownLabel" town=settlementScope.name}}</span>
+                        </label>
+                        {{/if}}
+
+                        <label class="discount-checkbox-pill" title="{{localize "ionrift-library.avatarManifest.discountNonCuratedTooltip"}}">
+                            <input type="checkbox" id="chk-discount-noncurated" class="ionrift-checkbox" {{#if discountNonCurated}}checked{{/if}} />
+                            <span>{{localize "ionrift-library.avatarManifest.discountNonCuratedLabel"}}</span>
+                        </label>
+                    </div>
                 </div>
                 <div class="guidance-deck-legend">
                     <span class="manifest-legend-badge" style="color:#86efac;" title="{{localize "ionrift-library.avatarManifest.legendTargetMetTooltip"}}">
@@ -143,41 +166,54 @@
                     <tbody>
                         {{#each coverage.primarySpecies as |species|}}
                         {{#with (lookup ../coverage.speciesStats species) as |stats|}}
-                        <tr style="border-bottom:1px solid rgba(140,110,240,0.1); transition:background 0.15s ease;">
-                            <td style="text-align:left; padding:8px 12px; font-weight:700; color:#fff; text-transform:capitalize;">
-                                <div style="display:flex; align-items:center; justify-content:space-between; gap:4px;">
-                                    <span>{{species}}</span>
-                                    <div style="display:flex; align-items:center; gap:4px;">
-                                        {{#if stats.isCustom}}
-                                        <span style="font-size:0.68em; font-weight:700; text-transform:uppercase; background:rgba(168,85,247,0.2); color:#c084fc; border:1px solid rgba(168,85,247,0.4); border-radius:3px; padding:1px 5px; vertical-align:middle;">{{localize "ionrift-library.avatarManifest.badgeHomebrew"}}</span>
-                                        <button type="button" class="ionrift-btn demote-species-btn" data-species="{{species}}" title="{{localize "ionrift-library.avatarManifest.demoteSpeciesTooltip"}}" style="height:20px; line-height:18px; padding:0 6px; font-size:0.7em; background:rgba(234,179,8,0.2); border:1px solid rgba(234,179,8,0.4); color:#fde047; border-radius:3px; cursor:pointer;">
-                                            <i class="fas fa-arrow-down"></i> {{localize "ionrift-library.avatarManifest.demoteButton"}}
+                        <tr class="species-matrix-row">
+                            <td class="species-name-cell">
+                                <div class="species-cell-inner">
+                                    <div class="species-label-stack">
+                                        <div class="species-name-line">
+                                            <span class="species-name-text" title="{{#if stats.label}}{{stats.label}}{{else}}{{species}}{{/if}}">{{#if stats.label}}{{stats.label}}{{else}}{{species}}{{/if}}</span>
+                                        </div>
+                                        <div class="species-sub-line">
+                                            <span class="species-token-sub">
+                                                {{localize "ionrift-library.avatarManifest.tokensCountLower" count=stats.totalTokens}}
+                                            </span>
+                                            {{#if stats.isCustom}}
+                                            <span class="species-mini-badge is-homebrew">{{localize "ionrift-library.avatarManifest.badgeHomebrew"}}</span>
+                                            {{/if}}
+                                            {{#if stats.hasCastes}}
+                                            <span class="species-mini-badge is-castes">{{localize "ionrift-library.avatarManifest.badgeCastes"}}</span>
+                                            {{/if}}
+                                        </div>
+                                    </div>
+                                    <div class="species-row-actions">
+                                        {{#if stats.canDemote}}
+                                        <button type="button" class="species-micro-btn demote-species-btn" data-species="{{species}}" title="{{localize "ionrift-library.avatarManifest.demoteSpeciesTooltip"}}">
+                                            <i class="fas fa-arrow-down"></i>
                                         </button>
                                         {{/if}}
-                                        {{#if stats.hasCastes}}
-                                        <span style="font-size:0.68em; font-weight:700; text-transform:uppercase; background:rgba(59,130,246,0.2); color:#60a5fa; border:1px solid rgba(59,130,246,0.4); border-radius:3px; padding:1px 5px; vertical-align:middle;">{{localize "ionrift-library.avatarManifest.badgeCastes"}}</span>
+                                        {{#if stats.canHide}}
+                                        <button type="button" class="species-micro-btn hide-species-btn" data-species="{{species}}" title="{{localize "ionrift-library.avatarManifest.hideSpeciesTooltip"}}">
+                                            <i class="fas fa-eye-slash"></i>
+                                        </button>
                                         {{/if}}
                                     </div>
                                 </div>
-                                <span style="font-size:0.8em; font-weight:400; color:rgba(160,140,210,0.6); display:block;">
-                                    {{localize "ionrift-library.avatarManifest.tokensCountLower" count=stats.totalTokens}}
-                                </span>
                             </td>
-                            <td style="padding:6px 6px; text-align:center;">
+                            <td class="coverage-pct-cell">
                                 {{#if stats.hasCastes}}
-                                <div style="font-weight:700; font-size:1.05em; color:{{#if (gte stats.castePercentage 70)}}#4ade80{{else if (gte stats.castePercentage 35)}}#facc15{{else}}#f87171{{/if}};"
+                                <div style="font-weight:700; font-size:1.02em; line-height:1.15; color:{{#if (gte stats.castePercentage 70)}}#4ade80{{else if (gte stats.castePercentage 35)}}#facc15{{else}}#f87171{{/if}};"
                                     title="{{localize "ionrift-library.avatarManifest.casteCoverageTooltip" pct=stats.castePercentage}}">
                                     {{stats.castePercentage}}%
                                 </div>
-                                <div style="font-size:0.73em; color:#60a5fa;" title="{{localize "ionrift-library.avatarManifest.casteModelTooltip"}}">
+                                <div style="font-size:0.72em; color:#60a5fa; white-space:nowrap;" title="{{localize "ionrift-library.avatarManifest.casteModelTooltip"}}">
                                     {{localize "ionrift-library.avatarManifest.casteModelLabel"}}
                                 </div>
                                 {{else}}
-                                <div style="font-weight:700; font-size:1.05em; color:{{#if (gte stats.percentage 70)}}#4ade80{{else if (gte stats.percentage 35)}}#facc15{{else}}#f87171{{/if}};"
+                                <div style="font-weight:700; font-size:1.02em; line-height:1.15; color:{{#if (gte stats.percentage 70)}}#4ade80{{else if (gte stats.percentage 35)}}#facc15{{else}}#f87171{{/if}};"
                                     title="{{localize "ionrift-library.avatarManifest.depthPointsTooltip" credited=stats.credited max=stats.maxPoints target=stats.targetPerArchetype}}">
                                     {{stats.percentage}}%
                                 </div>
-                                <div style="font-size:0.73em; color:rgba(180,165,220,0.6);"
+                                <div style="font-size:0.72em; color:rgba(180,165,220,0.62); white-space:nowrap;"
                                     title="{{localize "ionrift-library.avatarManifest.rolesFilledTooltip" filled=stats.filled total=stats.total credited=stats.credited max=stats.maxPoints}}">
                                     {{localize "ionrift-library.avatarManifest.rolesRatio" filled=stats.filled total=stats.total}}
                                 </div>
@@ -185,7 +221,7 @@
                             </td>
                             {{#each ../../coverage.archetypes as |arch|}}
                             {{#with (lookup (lookup ../../../coverage.matrix species) arch) as |cell|}}
-                            <td style="padding:4px; text-align:center;">
+                            <td class="archetype-cell">
                                 <div class="matrix-cell status-{{cell.status}}{{#if cell.isSelectedDeficit}} is-selected-deficit{{/if}}" data-species="{{species}}" data-archetype="{{arch}}"
                                     title="{{localize "ionrift-library.avatarManifest.matrixCellTooltip" species=species archetype=arch count=cell.count credited=cell.credited target=cell.target}}">
                                     {{cell.count}}
@@ -198,51 +234,48 @@
                         {{/each}}
 
                         <!-- Unified Other & Exotic Species Collective Row -->
-                        <tr class="other-species-row {{#if isOtherSpeciesExpanded}}is-expanded{{/if}}" style="background:rgba(88,28,135,0.18); border-top:2px solid rgba(168,85,247,0.35); border-bottom:1px solid rgba(168,85,247,0.25); cursor:pointer; transition:background 0.15s ease;">
-                            <td style="text-align:left; padding:8px 12px; font-weight:700; color:#fff;">
-                                <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
-                                    <div style="display:flex; align-items:center; gap:8px;">
-                                        <button type="button" class="other-species-toggle-btn" style="background:none; border:none; color:#c084fc; cursor:pointer; padding:0; font-size:0.9em; display:flex; align-items:center;" title="{{localize "ionrift-library.avatarManifest.otherSpeciesToggleTooltip"}}">
-                                            <i class="fas {{#if isOtherSpeciesExpanded}}fa-chevron-down{{else}}fa-chevron-right{{/if}}"></i>
-                                        </button>
-                                        <span style="color:#e9d5ff;">{{localize "ionrift-library.avatarManifest.otherExoticSpecies"}}</span>
-                                    </div>
-                                    <span style="font-size:0.68em; font-weight:700; text-transform:uppercase; background:rgba(192,132,252,0.25); color:#d8b4fe; border:1px solid rgba(192,132,252,0.45); border-radius:3px; padding:1px 5px;">{{localize "ionrift-library.avatarManifest.badgePool"}}</span>
+                        <tr class="other-species-row {{#if isOtherSpeciesExpanded}}is-expanded{{/if}}">
+                            <td class="species-name-cell exotic-pool-name-cell">
+                                <div class="exotic-pool-title-line">
+                                    <button type="button" class="other-species-toggle-btn" title="{{localize "ionrift-library.avatarManifest.otherSpeciesToggleTooltip"}}">
+                                        <i class="fas {{#if isOtherSpeciesExpanded}}fa-chevron-down{{else}}fa-chevron-right{{/if}}"></i>
+                                    </button>
+                                    <span class="exotic-pool-title-text">{{localize "ionrift-library.avatarManifest.otherExoticSpecies"}}</span>
                                 </div>
-                                <span style="font-size:0.78em; font-weight:400; color:rgba(216,180,254,0.7); display:block; padding-left:18px;">
+                                <span class="species-token-sub exotic-pool-sub-count">
                                     {{localize "ionrift-library.avatarManifest.tokensCountLower" count=coverage.otherRow.stats.totalTokens}}{{#if coverage.exoticSpecies.length}} {{localize "ionrift-library.avatarManifest.exoticSpeciesParen" count=coverage.exoticSpecies.length}}{{/if}}
                                 </span>
                             </td>
-                            <td style="padding:6px 6px; text-align:center;">
-                                <div style="font-weight:700; font-size:1.05em; color:{{#if (gte coverage.otherRow.stats.percentage 70)}}#4ade80{{else if (gte coverage.otherRow.stats.percentage 35)}}#facc15{{else}}#f87171{{/if}};"
+                            <td class="coverage-pct-cell">
+                                <div style="font-weight:700; font-size:1.02em; line-height:1.15; color:{{#if (gte coverage.otherRow.stats.percentage 70)}}#4ade80{{else if (gte coverage.otherRow.stats.percentage 35)}}#facc15{{else}}#f87171{{/if}};"
                                     title="{{localize "ionrift-library.avatarManifest.generalVarietyPoolHealthTooltip" pct=coverage.otherRow.stats.percentage}}">
                                     {{coverage.otherRow.stats.percentage}}%
                                 </div>
-                                <div style="font-size:0.73em; color:rgba(216,180,254,0.7);"
+                                <div style="font-size:0.72em; color:rgba(216,180,254,0.72); white-space:nowrap;"
                                     title="{{localize "ionrift-library.avatarManifest.exoticTargetTooltip"}}">
                                     {{#if (gte coverage.otherRow.stats.percentage 70)}}{{localize "ionrift-library.avatarManifest.optimalPool"}}{{else if (gte coverage.otherRow.stats.percentage 35)}}{{localize "ionrift-library.avatarManifest.goodPool"}}{{else}}{{localize "ionrift-library.avatarManifest.thinPool"}}{{/if}}
                                 </div>
                             </td>
-                            <td colspan="{{coverage.archetypes.length}}" style="padding:8px 14px; text-align:left; vertical-align:middle;">
-                                <div style="display:flex; align-items:center; justify-content:space-between; gap:16px;">
-                                    <div style="display:flex; align-items:center; gap:10px;">
-                                        <span style="display:inline-flex; align-items:center; gap:6px; color:#d8b4fe; font-weight:700; font-size:0.88em; letter-spacing:0.3px;">
+                            <td colspan="{{coverage.archetypes.length}}" class="exotic-pool-summary-cell">
+                                <div class="exotic-pool-summary-bar">
+                                    <div class="exotic-pool-summary-left">
+                                        <span class="exotic-pool-headline">
                                             <i class="fas fa-layer-group" style="color:#c084fc;"></i>
                                             {{localize "ionrift-library.avatarManifest.generalVarietyPool"}}
                                         </span>
-                                        <span style="font-size:0.78em; color:rgba(200,190,240,0.7);">
+                                        <span class="exotic-pool-desc">
                                             {{{localize "ionrift-library.avatarManifest.exoticCultureDesc"}}}
                                         </span>
                                     </div>
-                                    <div style="display:flex; align-items:center; gap:12px; flex-shrink:0;">
-                                        <span class="manifest-legend-badge" style="color:{{#if coverage.otherRow.stats.exoticTokenCount}}#34d399{{else}}rgba(180,165,220,0.65){{/if}}; font-size:0.8em; font-weight:600;" title="{{#if coverage.exoticSpecies.length}}{{coverage.exoticSpecies.length}}{{else}}0{{/if}} {{localize "ionrift-library.avatarManifest.exoticRegisteredWith"}} {{#if coverage.otherRow.stats.exoticTokenCount}}{{coverage.otherRow.stats.exoticTokenCount}}{{else}}0{{/if}} {{localize "ionrift-library.avatarManifest.totalTokensLower"}}">
-                                            <span style="width:8px; height:8px; border-radius:50%; background:{{#if coverage.otherRow.stats.exoticTokenCount}}#10b981{{else}}rgba(180,165,220,0.4){{/if}}; {{#if coverage.otherRow.stats.exoticTokenCount}}box-shadow:0 0 6px rgba(52,211,153,0.5);{{/if}}"></span>
+                                    <div class="exotic-pool-summary-right">
+                                        <span class="manifest-legend-badge" style="color:{{#if coverage.otherRow.stats.exoticTokenCount}}#34d399{{else}}rgba(180,165,220,0.65){{/if}}; font-size:0.76em; font-weight:600;" title="{{#if coverage.exoticSpecies.length}}{{coverage.exoticSpecies.length}}{{else}}0{{/if}} {{localize "ionrift-library.avatarManifest.exoticRegisteredWith"}} {{#if coverage.otherRow.stats.exoticTokenCount}}{{coverage.otherRow.stats.exoticTokenCount}}{{else}}0{{/if}} {{localize "ionrift-library.avatarManifest.totalTokensLower"}}">
+                                            <span style="width:7px; height:7px; border-radius:50%; background:{{#if coverage.otherRow.stats.exoticTokenCount}}#10b981{{else}}rgba(180,165,220,0.4){{/if}}; {{#if coverage.otherRow.stats.exoticTokenCount}}box-shadow:0 0 6px rgba(52,211,153,0.5);{{/if}}"></span>
                                             {{#if coverage.exoticSpecies.length}}{{#if coverage.otherRow.stats.exoticTokenCount}}{{localize "ionrift-library.avatarManifest.exoticSpeciesSummary" species=coverage.exoticSpecies.length tokens=coverage.otherRow.stats.exoticTokenCount}}{{else}}{{localize "ionrift-library.avatarManifest.exoticSpeciesSummary" species=coverage.exoticSpecies.length tokens=0}}{{/if}}{{else}}{{#if coverage.otherRow.stats.exoticTokenCount}}{{localize "ionrift-library.avatarManifest.exoticSpeciesSummary" species=0 tokens=coverage.otherRow.stats.exoticTokenCount}}{{else}}{{localize "ionrift-library.avatarManifest.exoticSpeciesSummary" species=0 tokens=0}}{{/if}}{{/if}}
                                         </span>
-                                        <span class="manifest-legend-badge" style="color:#c084fc; font-size:0.8em; font-weight:600; border-left:1px solid rgba(140,110,240,0.3); padding-left:12px;" title="{{localize "ionrift-library.avatarManifest.reservoirSpeciesTooltip" count=coverage.reservoirTokens}}">
+                                        <span class="manifest-legend-badge" style="color:#c084fc; font-size:0.76em; font-weight:600;" title="{{localize "ionrift-library.avatarManifest.reservoirSpeciesTooltip" count=coverage.reservoirTokens}}">
                                             <i class="fas fa-boxes-stacked" style="color:#c084fc;"></i> {{localize "ionrift-library.avatarManifest.legendReservoir" count=coverage.reservoirTokens}}
                                         </span>
-                                        <span style="color:#c084fc; font-size:0.78em; font-weight:600; margin-left:4px; display:inline-flex; align-items:center; gap:4px;">
+                                        <span class="exotic-pool-expand-pill">
                                             <i class="fas {{#if isOtherSpeciesExpanded}}fa-chevron-up{{else}}fa-chevron-down{{/if}}"></i>
                                             {{#if isOtherSpeciesExpanded}}{{localize "ionrift-library.avatarManifest.collapse"}}{{else}}{{localize "ionrift-library.avatarManifest.viewRoster"}}{{/if}}
                                         </span>
@@ -254,33 +287,33 @@
                         <!-- Expandable Exotic Species & Reservoir Drawer -->
                         {{#if isOtherSpeciesExpanded}}
                         <tr class="exotic-species-drawer-row">
-                            <td colspan="13" style="padding:0; background:rgba(12,9,24,0.92); border-bottom:1px solid rgba(168,85,247,0.3);">
-                                <div class="exotic-species-drawer" style="padding:14px 16px; display:flex; flex-direction:column; gap:12px;">
-                                    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(140,110,240,0.18); padding-bottom:8px;">
+                            <td colspan="13" class="exotic-species-drawer-td">
+                                <div class="exotic-species-drawer">
+                                    <div class="exotic-drawer-header">
                                         <div>
-                                            <div style="font-size:0.88em; font-weight:700; color:#fff; display:flex; align-items:center; gap:8px;">
+                                            <div style="font-size:0.86em; font-weight:700; color:#fff; display:flex; align-items:center; gap:8px;">
                                                 <i class="fas fa-layer-group" style="color:#c084fc;"></i>
                                                 <span>{{{localize "ionrift-library.avatarManifest.exoticMinorRosterTitle"}}}</span>
-                                                <span style="font-size:0.75em; font-weight:600; color:rgba(180,165,220,0.7);">{{localize "ionrift-library.avatarManifest.exoticMinorRosterTarget"}}</span>
+                                                <span style="font-size:0.74em; font-weight:600; color:rgba(180,165,220,0.7);">{{localize "ionrift-library.avatarManifest.exoticMinorRosterTarget"}}</span>
                                             </div>
-                                            <div style="font-size:0.78em; color:rgba(200,190,240,0.75); margin-top:2px;">
+                                            <div style="font-size:0.76em; color:rgba(200,190,240,0.75); margin-top:2px;">
                                                 {{localize "ionrift-library.avatarManifest.exoticMinorRosterDesc"}}
                                             </div>
                                         </div>
-                                        <div style="font-size:0.8em; color:rgba(192,132,252,0.9); background:rgba(168,85,247,0.15); border:1px solid rgba(168,85,247,0.3); border-radius:4px; padding:4px 10px;">
+                                        <div class="exotic-drawer-reservoir-pill">
                                             <i class="fas fa-boxes-stacked"></i> {{{localize "ionrift-library.avatarManifest.unassignedReservoirTokens" count=coverage.reservoirTokens}}}
                                         </div>
                                     </div>
 
                                     {{#if coverage.otherRow.exoticSpecies.length}}
-                                    <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:10px;">
+                                    <div class="exotic-cards-grid">
                                         {{#each coverage.otherRow.exoticSpecies as |exo|}}
-                                        <div class="exotic-species-card" style="background:rgba(24,18,44,0.85); border:1px solid rgba(140,110,240,0.25); border-radius:6px; padding:10px 12px; display:flex; flex-direction:column; gap:8px;">
+                                        <div class="exotic-species-card">
                                             <div style="display:flex; justify-content:space-between; align-items:center;">
                                                 <div style="display:flex; align-items:center; gap:6px;">
-                                                    <span style="font-weight:700; color:#fff; font-size:0.92em;">{{exo.label}}</span>
-                                                    <span class="manifest-legend-badge status-badge-{{exo.status}}" style="font-size:0.68em; padding:1px 5px; border-radius:3px; text-transform:uppercase; font-weight:700;">
-                                                        {{exo.status}}
+                                                    <span style="font-weight:700; color:#fff; font-size:0.9em;">{{exo.label}}</span>
+                                                    <span class="manifest-legend-badge status-badge-{{exo.status}}" style="font-size:0.66em; padding:1px 5px; border-radius:3px; text-transform:uppercase; font-weight:700;">
+                                                        {{#if (eq exo.status "unprovided")}}Missing{{else if (eq exo.status "generic_fallback")}}Fallback{{else if (eq exo.status "good")}}Healthy{{else if (eq exo.status "optimal")}}Target Met{{else}}{{exo.status}}{{/if}}
                                                     </span>
                                                 </div>
                                                 <div style="font-size:0.82em; font-weight:700; color:{{#if (gte exo.percentage 70)}}#4ade80{{else if (gte exo.percentage 35)}}#facc15{{else}}#f87171{{/if}};">
@@ -292,22 +325,47 @@
                                                 <div style="flex:1; height:6px; background:rgba(255,255,255,0.08); border-radius:3px; overflow:hidden;">
                                                     <div style="height:100%; width:{{exo.percentage}}%; background:{{#if (gte exo.percentage 70)}}#4ade80{{else if (gte exo.percentage 35)}}#facc15{{else}}#f87171{{/if}}; border-radius:3px;"></div>
                                                 </div>
-                                                <span style="font-size:0.75em; color:rgba(200,190,240,0.8); white-space:nowrap;">{{localize "ionrift-library.avatarManifest.tokensRatioLower" tokens=exo.tokens target=exo.target}}</span>
+                                                <span style="font-size:0.74em; color:rgba(200,190,240,0.8); white-space:nowrap;">{{localize "ionrift-library.avatarManifest.tokensRatioLower" tokens=exo.tokens target=exo.target}}</span>
                                             </div>
 
-                                            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:2px; padding-top:6px; border-top:1px solid rgba(140,110,240,0.15);">
-                                                <span style="font-size:0.73em; color:rgba(180,165,220,0.6);">{{localize "ionrift-library.avatarManifest.exoticVariety"}}</span>
-                                                <button type="button" class="ionrift-btn promote-species-btn" data-species="{{exo.id}}" title="{{localize "ionrift-library.avatarManifest.promoteSpeciesTooltip"}}" style="height:22px; line-height:20px; padding:0 8px; font-size:0.74em; display:inline-flex; align-items:center; gap:4px; background:rgba(168,85,247,0.25); border:1px solid rgba(168,85,247,0.45); border-radius:3px; color:#d8b4fe; cursor:pointer;">
-                                                    <i class="fas fa-arrow-up"></i> {{localize "ionrift-library.avatarManifest.promoteToPrimary"}}
-                                                </button>
+                                            <div class="exotic-card-footer">
+                                                <span style="font-size:0.72em; color:rgba(180,165,220,0.6);">{{localize "ionrift-library.avatarManifest.exoticVariety"}}</span>
+                                                <div class="exotic-card-actions">
+                                                    <button type="button" class="exotic-card-hide-btn hide-species-btn" data-species="{{exo.id}}" title="{{localize "ionrift-library.avatarManifest.hideSpeciesTooltip"}}">
+                                                        <i class="fas fa-eye-slash"></i>
+                                                    </button>
+                                                    <button type="button" class="exotic-card-promote-btn promote-species-btn" data-species="{{exo.id}}" title="{{localize "ionrift-library.avatarManifest.promoteSpeciesTooltip"}}">
+                                                        <i class="fas fa-arrow-up"></i> {{localize "ionrift-library.avatarManifest.promoteToPrimary"}}
+                                                    </button>
+                                                </div>
                                             </div>
                                         </div>
                                         {{/each}}
                                     </div>
                                     {{else}}
-                                    <div style="text-align:center; padding:16px 12px; color:rgba(180,165,220,0.65); font-size:0.84em; background:rgba(0,0,0,0.2); border-radius:6px; border:1px dashed rgba(140,110,240,0.2);">
+                                    <div style="text-align:center; padding:14px 12px; color:rgba(180,165,220,0.65); font-size:0.82em; background:rgba(0,0,0,0.2); border-radius:6px; border:1px dashed rgba(140,110,240,0.2);">
                                         <i class="fas fa-feather" style="margin-right:6px; color:#a78bfa;"></i>
                                         {{{localize "ionrift-library.avatarManifest.noExoticSpeciesEmpty"}}}
+                                    </div>
+                                    {{/if}}
+
+                                    {{#if (or coverage.hiddenSpecies.length hasRosterOverrides)}}
+                                    <div class="exotic-hidden-bar">
+                                        <div class="exotic-hidden-chips">
+                                            {{#if coverage.hiddenSpecies.length}}
+                                            <span class="exotic-hidden-label"><i class="fas fa-eye-slash"></i> {{localize "ionrift-library.avatarManifest.hiddenSpeciesLabel"}}</span>
+                                            {{#each coverage.hiddenSpecies as |hid|}}
+                                            <button type="button" class="restore-species-btn" data-species="{{hid.id}}" title="{{localize "ionrift-library.avatarManifest.restoreSpeciesTooltip" species=hid.label}}">
+                                                + {{hid.label}}
+                                            </button>
+                                            {{/each}}
+                                            {{else}}
+                                            <span class="exotic-hidden-label">{{localize "ionrift-library.avatarManifest.customRosterOverridesActive"}}</span>
+                                            {{/if}}
+                                        </div>
+                                        <button type="button" class="reset-roster-overrides-btn">
+                                            <i class="fas fa-undo"></i> {{localize "ionrift-library.avatarManifest.resetRosterButton"}}
+                                        </button>
                                     </div>
                                     {{/if}}
                                 </div>

@@ -125,6 +125,20 @@ Hooks.once("init", () => {
         default: {}
     });
 
+    game.settings.register(MODULE_ID, "worldSpeciesRoster", {
+        scope: "world",
+        config: false,
+        type: Object,
+        default: { profile: "auto", tierOverrides: {} }
+    });
+
+    game.settings.register(MODULE_ID, "manifestScopeActiveTown", {
+        scope: "client",
+        config: false,
+        type: Boolean,
+        default: false
+    });
+
     game.settings.register(MODULE_ID, "sigil", {
         name: "ionrift-library.settings.sigil.name",
         scope: "world",

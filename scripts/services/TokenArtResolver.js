@@ -21,6 +21,7 @@ import { PlatformHelper } from "./platform/PlatformHelper.js";
 import { Logger } from "./platform/Logger.js";
 import { OverlayService } from "./packs/OverlayService.js";
 import { AvatarRegistryService } from "./AvatarRegistryService.js";
+import { SpeciesRegistry } from "./species/SpeciesRegistry.js";
 import { MODULE_ID } from "../data/moduleId.js";
 
 export class TokenArtResolver {
@@ -313,24 +314,33 @@ export class TokenArtResolver {
             return this.FALLBACK;
         }
 
-        // 1. Exact Species + Exact Role Title: tokens/ionrift/{species}/{role}/
+        const equivSpecies = SpeciesRegistry.getEquivalentKeys(speciesKey);
+        const candidateSpecies = equivSpecies.length > 0 ? equivSpecies : [speciesKey];
+
+        // 1. Exact/Equivalent Species + Exact Role Title: tokens/ionrift/{species}/{role}/
         if (roleKey) {
-            const exact = filterAvailable(
-                this._getFilesFromCache(`${root}/${speciesKey}/${roleFolderKey}`)
-                || this._getFilesFromCache(`${root}/${speciesKey}/${roleKey}`)
-            );
-            if (exact.length > 0) return this._pickRandom(exact);
+            for (const spKey of candidateSpecies) {
+                const exact = filterAvailable(
+                    this._getFilesFromCache(`${root}/${spKey}/${roleFolderKey}`)
+                    || this._getFilesFromCache(`${root}/${spKey}/${roleKey}`)
+                );
+                if (exact.length > 0) return this._pickRandom(exact);
+            }
         }
 
-        // 2. Exact Species + Canonical Archetype: tokens/ionrift/{species}/{archetype}/
+        // 2. Exact/Equivalent Species + Canonical Archetype: tokens/ionrift/{species}/{archetype}/
         if (archetypeKey) {
-            const canonSpecies = filterAvailable(this._getFilesFromCache(`${root}/${speciesKey}/${archetypeKey}`));
-            if (canonSpecies.length > 0) return this._pickRandom(canonSpecies);
+            for (const spKey of candidateSpecies) {
+                const canonSpecies = filterAvailable(this._getFilesFromCache(`${root}/${spKey}/${archetypeKey}`));
+                if (canonSpecies.length > 0) return this._pickRandom(canonSpecies);
+            }
         }
 
         // 3. Species Root Loose Files: tokens/ionrift/{species}/
-        const speciesLoose = filterAvailable(this._getFilesFromCache(`${root}/${speciesKey}`));
-        if (speciesLoose.length > 0) return this._pickRandom(speciesLoose);
+        for (const spKey of candidateSpecies) {
+            const speciesLoose = filterAvailable(this._getFilesFromCache(`${root}/${spKey}`));
+            if (speciesLoose.length > 0) return this._pickRandom(speciesLoose);
+        }
 
         // 4. Generic Species + Exact Role Title: tokens/ionrift/generic/{role}/ (ONLY for generic queries or allowCrossSpecies)
         if ((speciesKey === "generic" || options?.allowCrossSpecies) && roleKey) {

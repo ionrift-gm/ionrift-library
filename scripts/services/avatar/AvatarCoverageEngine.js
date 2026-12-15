@@ -145,14 +145,20 @@ export function resolveTokensFor(species, roleOrArchetype, options = {}) {
         }
     }
 
-    // 1. Exact match on species AND (role or archetype)
+    const equivSpeciesKeys = typeof SpeciesRegistry.getEquivalentKeys === "function"
+        ? SpeciesRegistry.getEquivalentKeys(s)
+        : [s];
+    const equivSet = new Set(equivSpeciesKeys);
+
+    // 1. Exact match on species (or cross-system visual equivalent) AND (role or archetype)
     const exactMatches = candidates.filter(t =>
-        (t.species === s) && (t.role === r || t.archetype === r)
+        equivSet.has(t.species) && (t.role === r || t.archetype === r)
     );
     if (exactMatches.length > 0) {
-        // Prefer manually curated matches if present
+        // Prioritize exact species name before cross-system visual equivalents, and manual over auto
+        const sortByExactFirst = (list) => [...list].sort((a, b) => (a.species === s ? 0 : 1) - (b.species === s ? 0 : 1));
         const manual = exactMatches.filter(t => t.isManual);
-        return (manual.length > 0 ? manual : exactMatches).map(t => t.path);
+        return sortByExactFirst(manual.length > 0 ? manual : exactMatches).map(t => t.path);
     }
 
     // 1.5. Custom Caste Art Bridge: If r is a defined caste with an artBridge, match on species + artBridge
@@ -165,7 +171,7 @@ export function resolveTokensFor(species, roleOrArchetype, options = {}) {
     if (matchingCaste?.artBridge) {
         const bridgeKey = matchingCaste.artBridge.toLowerCase();
         const bridgeMatches = candidates.filter(t =>
-            (t.species === s) && (t.role === bridgeKey || t.archetype === bridgeKey)
+            equivSet.has(t.species) && (t.role === bridgeKey || t.archetype === bridgeKey)
         );
         if (bridgeMatches.length > 0) {
             const manual = bridgeMatches.filter(t => t.isManual);
@@ -173,9 +179,9 @@ export function resolveTokensFor(species, roleOrArchetype, options = {}) {
         }
     }
 
-    // 2. Species-wide commoner matches (fall back to species commoner if role-specific art is missing)
+    // 2. Species-wide commoner matches (fall back to species or equivalent commoner if role-specific art is missing)
     const speciesCommoners = candidates.filter(t =>
-        t.species === s && (t.archetype === "commoner" || t.role === "commoner" || !t.archetype)
+        equivSet.has(t.species) && (t.archetype === "commoner" || t.role === "commoner" || !t.archetype)
     );
     if (speciesCommoners.length > 0) {
         const manual = speciesCommoners.filter(t => t.isManual);
@@ -269,9 +275,15 @@ export function evaluateTokenHealth(species, roleOrArchetype, options = {}) {
         return true;
     });
 
-    // Exact match on species AND (role or archetype)
+    const equivSet = new Set(
+        typeof SpeciesRegistry.getEquivalentKeys === "function"
+            ? SpeciesRegistry.getEquivalentKeys(s)
+            : [s]
+    );
+
+    // Exact match on species (or cross-system visual equivalent) AND (role or archetype)
     const exactMatches = candidates.filter(t =>
-        (t.species === s) && (t.role === r || t.archetype === r)
+        equivSet.has(t.species) && (t.role === r || t.archetype === r)
     );
     const exactCount = exactMatches.length;
 
@@ -294,9 +306,9 @@ export function evaluateTokenHealth(species, roleOrArchetype, options = {}) {
         };
     }
 
-    // Check if species commoner fallback exists
+    // Check if species (or equivalent) commoner fallback exists
     const speciesCommoners = candidates.filter(t =>
-        t.species === s && (t.archetype === "commoner" || t.role === "commoner" || !t.archetype)
+        equivSet.has(t.species) && (t.archetype === "commoner" || t.role === "commoner" || !t.archetype)
     );
     if (speciesCommoners.length > 0) {
         return {
@@ -323,20 +335,72 @@ export function evaluateTokenHealth(species, roleOrArchetype, options = {}) {
  */
 export function buildCoverageReport(targetPerArchetype = TARGET_PER_ARCHETYPE, options = {}) {
     const discountNonCurated = Boolean(options?.discountNonCurated);
+    const scopeToActiveSettlement = Boolean(options?.scopeToActiveSettlement);
     const catalog = (this._inMemoryState?.catalog) || this.getCatalog({ clone: false });
     const bannedFolders = this.getBannedFolders({ clone: false });
     const allActiveTokens = Object.values(catalog).filter(t => !t.isBlacklisted && !this.isFolderBanned(t.path, bannedFolders));
     const activeTokens = discountNonCurated
         ? allActiveTokens.filter(t => t.isManual)
         : allActiveTokens;
-    const speciesList = this.getActiveSpeciesList();
-    const primarySpeciesList = this.getPrimarySpeciesList();
-    const exoticSpeciesList = this.getExoticSpeciesList();
+
+    let speciesList = this.getActiveSpeciesList();
+    let primarySpeciesList = this.getPrimarySpeciesList();
+    let exoticSpeciesList = this.getExoticSpeciesList();
+
+    // Preserve any non-profile curated species in the Exotic Pool (unless explicitly hidden by GM)
+    // so switching system profiles never causes previously minted tokens to vanish.
+    const hiddenOverrides = SpeciesRegistry.getRosterState?.()?.tierOverrides || {};
+    const initialKnownSet = new Set([...primarySpeciesList, ...exoticSpeciesList]);
+    for (const t of activeTokens) {
+        if (!t?.isManual || !t.species || t.species === RESERVOIR_SPECIES_KEY || t.species === "creature") continue;
+        const equiv = typeof SpeciesRegistry.getEquivalentKeys === "function"
+            ? SpeciesRegistry.getEquivalentKeys(t.species)
+            : [t.species];
+        const coveredByActive = equiv.some(k => initialKnownSet.has(k));
+        if (!coveredByActive && hiddenOverrides[t.species] !== "hidden") {
+            exoticSpeciesList.push(t.species);
+            if (!speciesList.includes(t.species)) speciesList.push(t.species);
+            initialKnownSet.add(t.species);
+        }
+    }
+
+    // Optional Active Civics Settlement Scope ("Current Town Only" view)
+    const settlementScope = typeof this.getActiveSettlementScope === "function"
+        ? this.getActiveSettlementScope()
+        : { available: false, name: "", speciesKeys: [], hasOtherWeight: false };
+    let isScopedToSettlement = false;
+    if (scopeToActiveSettlement && settlementScope.available && (settlementScope.speciesKeys.length > 0 || settlementScope.hasOtherWeight)) {
+        const townEquivSet = new Set();
+        for (const sk of settlementScope.speciesKeys) {
+            const eqs = typeof SpeciesRegistry.getEquivalentKeys === "function"
+                ? SpeciesRegistry.getEquivalentKeys(sk)
+                : [sk];
+            for (const k of eqs) townEquivSet.add(k);
+        }
+        const filteredPrimary = primarySpeciesList.filter(sp => townEquivSet.has(sp));
+        const filteredExotic = settlementScope.hasOtherWeight
+            ? exoticSpeciesList
+            : exoticSpeciesList.filter(sp => townEquivSet.has(sp));
+
+        for (const sk of settlementScope.speciesKeys) {
+            const alreadyShown = filteredPrimary.some(p => (SpeciesRegistry.getEquivalentKeys?.(p) || [p]).includes(sk))
+                || filteredExotic.some(e => (SpeciesRegistry.getEquivalentKeys?.(e) || [e]).includes(sk));
+            if (!alreadyShown && hiddenOverrides[sk] !== "hidden") {
+                filteredPrimary.push(sk);
+            }
+        }
+
+        if (filteredPrimary.length > 0) {
+            primarySpeciesList = filteredPrimary;
+            exoticSpeciesList = filteredExotic;
+            isScopedToSettlement = true;
+        }
+    }
 
     const primarySet = new Set(primarySpeciesList);
-    const activeSpeciesSet = new Set(speciesList);
+    const activeSpeciesSet = new Set([...speciesList, ...primarySpeciesList, ...exoticSpeciesList]);
 
-    // O(N) single-pass indexing
+    // O(N) single-pass indexing with cross-system visual equivalence fan-out
     const speciesTokensMap = new Map();
     const speciesArchetypeMap = new Map();
     const speciesGenericMap = new Map();
@@ -344,65 +408,55 @@ export function buildCoverageReport(targetPerArchetype = TARGET_PER_ARCHETYPE, o
     const otherTokens = [];
     let reservoirTokens = 0;
 
+    const pushUniqueToken = (map, key, tok) => {
+        let arr = map.get(key);
+        if (!arr) {
+            arr = [];
+            map.set(key, arr);
+        }
+        if (!arr.includes(tok)) {
+            arr.push(tok);
+        }
+    };
+
     for (let i = 0; i < activeTokens.length; i++) {
         const t = activeTokens[i];
         const sp = t.species;
         const arch = t.archetype;
         const role = t.role;
 
-        if (sp) {
-            let sList = speciesTokensMap.get(sp);
-            if (!sList) {
-                sList = [];
-                speciesTokensMap.set(sp, sList);
-            }
-            sList.push(t);
+        const equivKeys = sp
+            ? (typeof SpeciesRegistry.getEquivalentKeys === "function" ? SpeciesRegistry.getEquivalentKeys(sp) : [sp])
+            : [];
+
+        for (const targetSp of equivKeys) {
+            pushUniqueToken(speciesTokensMap, targetSp, t);
 
             if (arch === "commoner" || arch === "generic" || role === "commoner" || role === "generic" || !arch) {
-                speciesGenericMap.set(sp, true);
+                speciesGenericMap.set(targetSp, true);
             }
 
             if (arch) {
-                const key = `${sp}:${arch}`;
-                let aList = speciesArchetypeMap.get(key);
-                if (!aList) {
-                    aList = [];
-                    speciesArchetypeMap.set(key, aList);
-                }
-                aList.push(t);
+                pushUniqueToken(speciesArchetypeMap, `${targetSp}:${arch}`, t);
             }
             if (role && role !== arch) {
-                const key = `${sp}:${role}`;
-                let rList = speciesArchetypeMap.get(key);
-                if (!rList) {
-                    rList = [];
-                    speciesArchetypeMap.set(key, rList);
-                }
-                rList.push(t);
+                pushUniqueToken(speciesArchetypeMap, `${targetSp}:${role}`, t);
             }
         }
 
-        if (!sp || !primarySet.has(sp)) {
+        const matchesAnyPrimary = equivKeys.some(k => primarySet.has(k));
+        if (!sp || !matchesAnyPrimary) {
             otherTokens.push(t);
             if (arch) {
-                let oList = otherArchetypeMap.get(arch);
-                if (!oList) {
-                    oList = [];
-                    otherArchetypeMap.set(arch, oList);
-                }
-                oList.push(t);
+                pushUniqueToken(otherArchetypeMap, arch, t);
             }
             if (role && role !== arch) {
-                let oList = otherArchetypeMap.get(role);
-                if (!oList) {
-                    oList = [];
-                    otherArchetypeMap.set(role, oList);
-                }
-                oList.push(t);
+                pushUniqueToken(otherArchetypeMap, role, t);
             }
         }
 
-        if (!sp || sp === RESERVOIR_SPECIES_KEY || !activeSpeciesSet.has(sp)) {
+        const matchesAnyActive = equivKeys.some(k => activeSpeciesSet.has(k));
+        if (!sp || sp === RESERVOIR_SPECIES_KEY || !matchesAnyActive) {
             reservoirTokens++;
         }
     }
@@ -461,7 +515,9 @@ export function buildCoverageReport(targetPerArchetype = TARGET_PER_ARCHETYPE, o
             ? Math.round((speciesCreditedTokens / maxPoints) * 100)
             : 0;
 
+        const spDef = SpeciesRegistry.get?.(species);
         speciesStats[species] = {
+            label: spDef?.label || SpeciesRegistry.getLabel?.(species) || (species.charAt(0).toUpperCase() + species.slice(1)),
             filled: speciesFilledArchetypes,
             optimal: speciesOptimalArchetypes,
             total: CANONICAL_ARCHETYPES.length,
@@ -471,7 +527,9 @@ export function buildCoverageReport(targetPerArchetype = TARGET_PER_ARCHETYPE, o
             percentage: coveragePct,
             totalTokens: speciesTotalTokens.length,
             hasGenericFallback: hasSpeciesGeneric,
-            isCustom: !CORE_SPECIES.includes(species),
+            isCustom: Boolean(spDef?.isCustom),
+            canDemote: primarySpeciesList.length > 1,
+            canHide: primarySpeciesList.length > 1,
             tier: "major"
         };
 
@@ -821,10 +879,17 @@ export function buildCoverageReport(targetPerArchetype = TARGET_PER_ARCHETYPE, o
         ? Math.round((totalCreditedPoints / totalPossiblePoints) * 100)
         : 0;
 
+    const hiddenSpecies = typeof SpeciesRegistry.getHiddenSpecies === "function"
+        ? SpeciesRegistry.getHiddenSpecies().map(s => ({ id: s.id, label: s.label }))
+        : [];
+
     return {
         totalTokens: activeTokens.length,
         rawTotalTokens: allActiveTokens.length,
         discountNonCurated,
+        isScopedToSettlement,
+        settlementScope,
+        hiddenSpecies,
         reservoirTokens,
         blacklistedTokens: Object.values(catalog).filter(t => t.isBlacklisted).length,
         manualTokens: allActiveTokens.filter(t => t.isManual).length,
@@ -835,7 +900,7 @@ export function buildCoverageReport(targetPerArchetype = TARGET_PER_ARCHETYPE, o
         primarySpecies: primarySpeciesList,
         exoticSpecies: exoticSpeciesList,
         coreSpecies: [...CORE_SPECIES],
-        customSpecies: speciesList.filter(s => !CORE_SPECIES.includes(s)),
+        customSpecies: speciesList.filter(s => Boolean(SpeciesRegistry.get?.(s)?.isCustom) || !CORE_SPECIES.includes(s)),
         matrix,
         speciesStats,
         otherRow,

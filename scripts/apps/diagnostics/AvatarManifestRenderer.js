@@ -3,6 +3,7 @@
  * Folder tree construction, token catalog sorting, and template data builder for AvatarManifestApp.
  */
 import { AvatarRegistryService, CANONICAL_ARCHETYPES, CORE_SPECIES } from "../../services/AvatarRegistryService.js";
+import { SpeciesRegistry } from "../../services/species/SpeciesRegistry.js";
 import { AvatarScanner } from "../../services/AvatarScanner.js";
 import { TokenArtResolver } from "../../services/TokenArtResolver.js";
 
@@ -241,9 +242,20 @@ export async function buildManifestData() {
         // Skips folder tree construction, catalog filtering, and token pagination
         // ---------------------------------------------------------------
         if (isTabCoverage) {
-            coverage = AvatarRegistryService.getCoverageReport(undefined, { discountNonCurated: this.discountNonCurated });
+            coverage = AvatarRegistryService.getCoverageReport(undefined, {
+                discountNonCurated: this.discountNonCurated,
+                scopeToActiveSettlement: Boolean(this.scopeActiveTown)
+            });
             this._cachedCoverage = coverage;
             const selectedSlot = resolveSelectedSlot(coverage);
+            const rosterProfileChoices = typeof SpeciesRegistry.getProfileChoices === "function"
+                ? SpeciesRegistry.getProfileChoices()
+                : [];
+            const rosterState = typeof SpeciesRegistry.getRosterState === "function"
+                ? SpeciesRegistry.getRosterState()
+                : { profile: "auto", tierOverrides: {} };
+            const hasRosterOverrides = Object.keys(rosterState.tierOverrides || {}).length > 0;
+            const settlementScope = coverage.settlementScope || { available: false, name: "" };
 
             return {
                 activeTab: this.activeTab,
@@ -252,6 +264,10 @@ export async function buildManifestData() {
                 isTabCuration: false,
                 isTabFolders: false,
                 discountNonCurated: this.discountNonCurated,
+                scopeActiveTown: Boolean(this.scopeActiveTown && settlementScope.available),
+                settlementScope,
+                rosterProfileChoices,
+                hasRosterOverrides,
                 coverage,
                 canShowGenerativeUi,
                 canMintGenerative: canShowGenerativeUi,

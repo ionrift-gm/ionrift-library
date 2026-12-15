@@ -28,10 +28,41 @@ export function bindManifestListeners(html) {
             this.render();
         });
 
+        // 1a-ii. Active Civics Town Scope Toggle ("Current Town Only" vs Full Roster)
+        html.find("#chk-scope-active-town").click(async ev => {
+            ev.preventDefault();
+            this.scopeActiveTown = !this.scopeActiveTown;
+            try {
+                await game.settings.set("ionrift-library", "manifestScopeActiveTown", this.scopeActiveTown);
+            } catch {}
+            this.invalidateCache();
+            this.render();
+        });
+
+        // 1a-iii. System Species Roster Profile Selector
+        html.find("#manifest-roster-profile").on("change", async ev => {
+            const nextProfile = String($(ev.currentTarget).val() || "auto").trim();
+            await SpeciesRegistry.setRosterProfile(nextProfile, { clearOverrides: false });
+            this.invalidateCache();
+            this.render();
+        });
+
         // 1b. Other / Exotic Species Drawer Toggle
+        if (this._scrollExoticDrawerOnRender) {
+            this._scrollExoticDrawerOnRender = false;
+            requestAnimationFrame(() => {
+                const drawerEl = html.find(".exotic-species-drawer-row")[0];
+                if (drawerEl && typeof drawerEl.scrollIntoView === "function") {
+                    drawerEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+                }
+            });
+        }
         html.find(".other-species-toggle-btn, .other-species-row").click(ev => {
-            if ($(ev.target).closest("button.promote-species-btn, button.demote-species-btn, .matrix-cell, a").length > 0) return;
+            if ($(ev.target).closest("button.promote-species-btn, button.demote-species-btn, button.hide-species-btn, button.restore-species-btn, .matrix-cell, a").length > 0) return;
             this.isOtherSpeciesExpanded = !this.isOtherSpeciesExpanded;
+            if (this.isOtherSpeciesExpanded) {
+                this._scrollExoticDrawerOnRender = true;
+            }
             this.render();
         });
 
@@ -59,6 +90,38 @@ export function bindManifestListeners(html) {
             if (typeof ui !== "undefined" && ui.notifications) {
                 ui.notifications.info(game.i18n.format("ionrift-library.avatarManifest.notifyDemotedSpecies", { speciesId }));
             }
+            this.invalidateCache();
+            this.render();
+        });
+
+        // 1e. Hide / Restore / Reset Species Roster Overrides for This World
+        html.find(".hide-species-btn").click(async ev => {
+            ev.preventDefault();
+            ev.stopPropagation();
+            const speciesId = $(ev.currentTarget).data("species");
+            if (!speciesId) return;
+            await SpeciesRegistry.hideSpecies(speciesId);
+            if (this.selectedDeficitSlot?.species === speciesId) {
+                this.selectedDeficitSlot = null;
+            }
+            this.invalidateCache();
+            this.render();
+        });
+
+        html.find(".restore-species-btn").click(async ev => {
+            ev.preventDefault();
+            ev.stopPropagation();
+            const speciesId = $(ev.currentTarget).data("species");
+            if (!speciesId) return;
+            await SpeciesRegistry.restoreSpecies(speciesId);
+            this.invalidateCache();
+            this.render();
+        });
+
+        html.find(".reset-roster-overrides-btn").click(async ev => {
+            ev.preventDefault();
+            ev.stopPropagation();
+            await SpeciesRegistry.resetRosterOverrides();
             this.invalidateCache();
             this.render();
         });

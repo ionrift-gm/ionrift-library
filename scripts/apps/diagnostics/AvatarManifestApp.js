@@ -29,10 +29,13 @@ export class AvatarManifestApp extends FormApplication {
         this.isFolderSidebarCollapsed = false;
         this.isOtherSpeciesExpanded = options.isOtherSpeciesExpanded ?? false;
         let savedDiscount = false;
+        let savedTownScope = false;
         try {
             savedDiscount = Boolean(game.settings.get("ionrift-library", "manifestDiscountNonCurated"));
+            savedTownScope = Boolean(game.settings.get("ionrift-library", "manifestScopeActiveTown"));
         } catch {}
         this.discountNonCurated = options.discountNonCurated ?? savedDiscount;
+        this.scopeActiveTown = options.scopeActiveTown ?? savedTownScope;
         this._sidebarScrollTop = 0;
         this._activeDialog = null;
         this._loupeTimer = null;
@@ -40,7 +43,7 @@ export class AvatarManifestApp extends FormApplication {
         this._sortedCatalogTokens = null;
         this._cachedFolderTreeStructure = null;
 
-        // Reactive listener for live token minting and consent state updates
+        // Reactive listener for live token minting, roster switches, and consent state updates
         this._onAvatarRegistryUpdated = (_data) => {
             this.invalidateCache();
             if (this.rendered) this.render();
@@ -49,6 +52,7 @@ export class AvatarManifestApp extends FormApplication {
             if (this.rendered) this.render();
         };
         Hooks.on("ionrift.avatarRegistryUpdated", this._onAvatarRegistryUpdated);
+        Hooks.on("ionrift.speciesRosterChanged", this._onAvatarRegistryUpdated);
         Hooks.on("ionrift.generativeConsentChanged", this._onGenerativeConsentChanged);
     }
 
@@ -83,6 +87,7 @@ export class AvatarManifestApp extends FormApplication {
     async close(options = {}) {
         if (this._onAvatarRegistryUpdated) {
             Hooks.off("ionrift.avatarRegistryUpdated", this._onAvatarRegistryUpdated);
+            Hooks.off("ionrift.speciesRosterChanged", this._onAvatarRegistryUpdated);
         }
         if (this._onGenerativeConsentChanged) {
             Hooks.off("ionrift.generativeConsentChanged", this._onGenerativeConsentChanged);

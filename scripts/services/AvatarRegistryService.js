@@ -691,6 +691,56 @@ export class AvatarRegistryService {
         return [];
     }
 
+    /**
+     * Reads the active Civics settlement demographic weights (if Ionrift Civics is active)
+     * so Token Manifest can optionally filter its Matrix and Coverage % to the active town.
+     * @returns {{ available: boolean, name: string, speciesKeys: string[], hasOtherWeight: boolean }}
+     */
+    static getActiveSettlementScope() {
+        try {
+            if (typeof game === "undefined") {
+                return { available: false, name: "", speciesKeys: [], hasOtherWeight: false };
+            }
+            const civicsActive = Boolean(game.modules?.get?.("ionrift-civics")?.active || game.ionrift?.civics);
+            if (!civicsActive) {
+                return { available: false, name: "", speciesKeys: [], hasOtherWeight: false };
+            }
+
+            const ctx = game.ionrift?.civics?.services?.presets?.getActiveContext?.()
+                || (game.settings?.get ? game.settings.get("ionrift-civics", "activeContext") : null);
+            if (!ctx || typeof ctx !== "object" || !ctx.species || typeof ctx.species !== "object") {
+                return { available: false, name: "", speciesKeys: [], hasOtherWeight: false };
+            }
+
+            const speciesKeys = [];
+            let hasOtherWeight = false;
+            for (const [rawKey, rawWeight] of Object.entries(ctx.species)) {
+                const weight = Number(rawWeight) || 0;
+                if (weight <= 0) continue;
+                const norm = SpeciesRegistry.normalizeKey(rawKey);
+                if (!norm) continue;
+                if (norm === "other" || norm === RESERVOIR_SPECIES_KEY) {
+                    hasOtherWeight = true;
+                } else if (!speciesKeys.includes(norm)) {
+                    speciesKeys.push(norm);
+                }
+            }
+
+            if (speciesKeys.length === 0 && !hasOtherWeight) {
+                return { available: false, name: "", speciesKeys: [], hasOtherWeight: false };
+            }
+
+            return {
+                available: true,
+                name: String(ctx.name || "Active Settlement").trim() || "Active Settlement",
+                speciesKeys,
+                hasOtherWeight
+            };
+        } catch {
+            return { available: false, name: "", speciesKeys: [], hasOtherWeight: false };
+        }
+    }
+
     static getTokensFor(species, roleOrArchetype, options = {}) {
         return resolveTokensFor.call(this, species, roleOrArchetype, options);
     }

@@ -6,6 +6,7 @@
 import { Logger } from "./platform/Logger.js";
 import { CANONICAL_ARCHETYPES, CORE_SPECIES, AvatarRegistryService } from "./AvatarRegistryService.js";
 import { SpeciesRegistry } from "./species/SpeciesRegistry.js";
+import { KNOWN_SPECIES_LABELS } from "../data/systemSpeciesProfiles.js";
 import { AvatarPersistenceService } from "./avatar/AvatarPersistenceService.js";
 
 const IMAGE_EXTENSIONS = new Set(["webp", "png", "jpg", "jpeg", "svg", "bmp", "tiff"]);
@@ -483,7 +484,12 @@ export class AvatarScanner {
         let detectedSpecies = "generic";
         let activeSpecies = CORE_SPECIES;
         try {
-            activeSpecies = SpeciesRegistry.getAllSpeciesKeys().filter(s => s !== "generic");
+            const combined = new Set([
+                ...SpeciesRegistry.getAllSpeciesKeys(),
+                ...Object.keys(KNOWN_SPECIES_LABELS)
+            ]);
+            combined.delete("generic");
+            activeSpecies = Array.from(combined);
         } catch {
             activeSpecies = CORE_SPECIES;
         }
