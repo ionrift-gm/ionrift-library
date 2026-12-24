@@ -19,6 +19,7 @@ import { BaseCompendiumSourceApp } from "./apps/packs/BaseCompendiumSourceApp.js
 import { InstallHealthCheck } from "./services/packs/InstallHealthCheck.js";
 import { ItemEnrichmentEngine } from "./services/items/ItemEnrichmentEngine.js";
 import { RollRequestService } from "./services/rolls/RollRequestService.js";
+import { sanitizeClientRollMode } from "./services/rolls/RollModeResolver.js";
 import { ViewportService, CAMERA_COMFORT } from "./services/viewport/ViewportService.js";
 import { TokenArtResolver } from "./services/TokenArtResolver.js";
 import { SUBSYSTEM_DEFINITIONS, getSubsystemStatus } from "./data/subsystemDefinitions.js";
@@ -440,6 +441,9 @@ Hooks.once("init", () => {
 });
 
 Hooks.once("ready", async () => {
+    await sanitizeClientRollMode().catch(e =>
+        Logger.warn("Library", "Client rollMode self-heal failed:", e)
+    );
     await reclaimOverlaySettings();
 
     RollRequestService.init();
