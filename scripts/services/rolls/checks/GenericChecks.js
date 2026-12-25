@@ -5,7 +5,8 @@
  * DiceSettle, and respects the active client's roll mode by default.
  */
 import { settleAfter } from "../DiceSettle.js";
-import { messageOptionsForMode, resolveRollMode } from "../RollModeResolver.js";
+import { rollNativeSave } from "../NativeSave.js";
+import { messageOptionsForMode } from "../RollModeResolver.js";
 import { getAbilityMod } from "../RollRequestMechanics.js";
 
 const FALLBACK_SKILLS = {
@@ -105,28 +106,21 @@ export class GenericChecks {
         label = ""
     } = {}) {
         const effectiveMode = secret === true ? "blind" : secret === false ? "public" : chatMode;
-        const resolved = resolveRollMode(effectiveMode, { treatHalfBlindAsBlind });
-
-        if (typeof actor?.rollAbilitySave === "function") {
-            const saveRoll = await settleAfter(() => actor.rollAbilitySave(save, {
-                dc,
-                 targetValue: dc,
-                chatMessage: true,
-                rollMode: resolved.rollMode,
-                fastForward: true
-            }));
-            if (saveRoll) {
-                const total = saveRoll.total ?? 0;
-                const natD20 = saveRoll.dice?.[0]?.total ?? saveRoll.terms?.[0]?.results?.[0]?.result ?? null;
-                const degree = Number.isFinite(dc) ? this.degreeOf({ total, dc, natD20 }) : null;
-                return {
-                    total,
-                    natD20,
-                    degree,
-                    passed: Number.isFinite(dc) ? total >= dc : null,
-                    roll: saveRoll
-                };
-            }
+        const native = await rollNativeSave(actor, save, {
+            dc,
+            flavor: label,
+            chatMode: effectiveMode,
+            treatHalfBlindAsBlind
+        });
+        if (native) {
+            const { total, natD20, roll } = native;
+            return {
+                total,
+                natD20,
+                degree: Number.isFinite(dc) ? this.degreeOf({ total, dc, natD20 }) : null,
+                passed: Number.isFinite(dc) ? total >= dc : null,
+                roll
+            };
         }
 
         const fallback = await this.roll(actor, save, {

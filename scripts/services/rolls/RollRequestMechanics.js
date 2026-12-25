@@ -4,7 +4,8 @@
  */
 
 import { adapterRegistry } from "../systems/SystemAdapterRegistry.js";
-import { armDiceSoNiceSettle, settleAfter, waitForDiceSoNice } from "./DiceSettle.js";
+import { armDiceSoNiceSettle, waitForDiceSoNice } from "./DiceSettle.js";
+import { rollNativeSave } from "./NativeSave.js";
 import { messageOptionsForMode, resolveRollMode } from "./RollModeResolver.js";
 
 export { armDiceSoNiceSettle, waitForDiceSoNice };
@@ -301,20 +302,13 @@ export async function executeSaveRoll(actor, abilityKey, dc, flavor, rollMode = 
         return executeAbilityRoll(actor, abilityKey, dc, flavor, rollMode, chatMode);
     }
 
-    if (typeof actor.rollAbilitySave === "function") {
-        const resolved = resolveRollMode(chatMode);
-        const saveRoll = await settleAfter(() => actor.rollAbilitySave(abilityKey, {
-            dc,
-            chatMessage: true,
-            rollMode: resolved.rollMode,
-            fastForward: false
-        }));
-        const total = saveRoll?.total ?? 0;
+    const native = await rollNativeSave(actor, abilityKey, { dc, flavor, rollMode, chatMode });
+    if (native) {
         return {
-            total,
-            passed: evaluatePassed(dc, total, rollMode),
-            natD20: getNatD20FromRoll(saveRoll),
-            roll: saveRoll ?? null
+            total: native.total,
+            passed: evaluatePassed(dc, native.total, rollMode),
+            natD20: native.natD20,
+            roll: native.roll
         };
     }
 
