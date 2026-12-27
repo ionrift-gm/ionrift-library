@@ -12,6 +12,8 @@ import {
     MAP_SCALES,
     MAP_STATUS
 } from "../../data/mapDefinitionConstants.js";
+import { SceneDiurnalLightSync } from "./SceneDiurnalLightSync.js";
+import { SceneDiurnalPopulationSync } from "./SceneDiurnalPopulationSync.js";
 
 const VALID_SCALES = new Set(Object.values(MAP_SCALES));
 const VALID_ENCLOSURES = new Set(Object.values(MAP_ENCLOSURES));
@@ -644,6 +646,14 @@ export class MapDefinitionService {
         }
 
         const resolved = this.resolve(target);
+        await SceneDiurnalLightSync.syncScene(target, {
+            definition: resolved,
+            source: "confirm"
+        });
+        await SceneDiurnalPopulationSync.syncScene(target, {
+            definition: resolved,
+            source: "confirm"
+        });
         globalThis.Hooks?.callAll?.(MAP_DEFINITION_HOOKS.CHANGED, {
             scene: target,
             definition: resolved
@@ -675,6 +685,8 @@ export class MapDefinitionService {
                 updatedAt: Date.now()
             });
         }
+        await SceneDiurnalLightSync.clearSyncState(target);
+        await SceneDiurnalPopulationSync.restoreAllManagedTokens(target);
 
         const resolved = this.resolve(target);
         globalThis.Hooks?.callAll?.(MAP_DEFINITION_HOOKS.CHANGED, {

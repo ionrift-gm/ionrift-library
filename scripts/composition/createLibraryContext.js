@@ -43,6 +43,12 @@ import { IonriftSystemAdapter } from "../services/systems/IonriftSystemAdapter.j
 import { PartyRoster } from "../services/party/PartyRoster.js";
 import { TerrainRegistry, terrainRegistry, normalizeTerrainCategory } from "../services/terrain/TerrainRegistry.js";
 import { MapDefinitionService } from "../services/scene/MapDefinitionService.js";
+import { DIURNAL_SYNC_FLAG, SceneDiurnalLightSync } from "../services/scene/SceneDiurnalLightSync.js";
+import {
+    DIURNAL_POPULATION_FLAG,
+    DIURNAL_SCHEDULE,
+    SceneDiurnalPopulationSync
+} from "../services/scene/SceneDiurnalPopulationSync.js";
 import { SCENE_INIT_HOOKS, SceneInitService } from "../services/scene/SceneInitService.js";
 import { SceneTabInitBadge } from "../services/scene/SceneTabInitBadge.js";
 import { SceneInitApp } from "../apps/scene/SceneInitApp.js";
@@ -122,6 +128,8 @@ export function createLibraryContext() {
     ensureJournalSurfaceStylesheet();
     SceneInitService.setAppLauncher((scene) => SceneInitApp.open(scene));
     SceneTabInitBadge.init();
+    SceneDiurnalLightSync.init();
+    SceneDiurnalPopulationSync.init();
     const ctx = {
         MODULE_ID,
         MODULE_LABEL,
@@ -243,6 +251,13 @@ export function createLibraryContext() {
         SceneInitService,
         SceneInitApp,
         SCENE_INIT_HOOKS,
+        sceneDiurnalSync: SceneDiurnalLightSync,
+        SceneDiurnalLightSync,
+        DIURNAL_SYNC_FLAG,
+        sceneDiurnalPopulationSync: SceneDiurnalPopulationSync,
+        SceneDiurnalPopulationSync,
+        DIURNAL_POPULATION_FLAG,
+        DIURNAL_SCHEDULE,
         openSceneInit: (scene) => SceneInitApp.open(scene),
         enrichment: ItemEnrichmentEngine,
         cloud: CloudRelayService,
