@@ -1,5 +1,16 @@
 # Changelog
 
+## [3.5.0] - 2026-12-27
+
+### Added
+- Shared feature support for upcoming companion modules.
+- Optional wall-blocking line-of-sight checks for shared token reach rules.
+
+### Fixed
+- D&D 5e saving throw requests now roll through the actor's native save so proficiencies, active effects, and exhaustion apply.
+- Disabling a module with a custom roll mode no longer breaks chat rolls on Foundry V14.
+- Compendium source picker groups no longer clip long pack lists and can now be collapsed and resized.
+
 ## [3.4.0] - 2026-12-13
 
 ### Added
