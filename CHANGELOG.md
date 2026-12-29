@@ -1,5 +1,10 @@
 # Changelog
 
+## [3.5.1] - 2026-12-29
+
+### Added
+- Ending a module condition no longer clears matching conditions from other sources.
+
 ## [3.5.0] - 2026-12-27
 
 ### Added
