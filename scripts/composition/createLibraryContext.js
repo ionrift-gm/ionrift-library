@@ -102,6 +102,7 @@ import { SpeciesRegistry } from "../services/species/SpeciesRegistry.js";
 import { ModuleSocket } from "../services/sockets/ModuleSocket.js";
 import { SUBSYSTEM_DEFINITIONS, getSubsystemStatus } from "../data/subsystemDefinitions.js";
 import { ChatSurface } from "../services/chat/ChatSurface.js";
+import { ManagedConditions } from "../services/items/ManagedConditions.mjs";
 import { JournalSurface, ensureJournalSurfaceStylesheet } from "../services/journal/JournalSurface.js";
 import { ViewportService, CAMERA_PRIORITY, CAMERA_COMFORT } from "../services/viewport/ViewportService.js";
 import {
@@ -286,6 +287,7 @@ export function createLibraryContext() {
         cleanup: LegacyAssetSweeper,
         subsystems: SUBSYSTEM_DEFINITIONS,
         getSubsystemStatus,
+        conditions: ManagedConditions,
         chat: ChatSurface,
         ChatSurface,
         journal: JournalSurface,
