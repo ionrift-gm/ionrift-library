@@ -9,7 +9,7 @@
  * so materialisers rebuild existing world compendiums.
  */
 
-export const OVERLAY_ITEM_COERCE_REV = 2;
+export const OVERLAY_ITEM_COERCE_REV = 3;
 
 const PF2E_FALLBACK_TYPES = Object.freeze([
     "weapon", "armor", "shield", "equipment", "consumable",
@@ -53,6 +53,34 @@ export function coerceOverlayItemForSystem(item, options = {}) {
     if (!item) return item;
     const systemId = options.systemId ?? game.system?.id ?? "";
     const allowed = overlaySystemItemTypes({ ...options, systemId });
+
+    const authored = systemId && item.systems && typeof item.systems === "object"
+        ? item.systems[systemId]
+        : null;
+    if (authored && typeof authored === "object") {
+        let authoredType = authored.type ?? item.type;
+        if (authoredType && allowed.size && !allowed.has(authoredType)) {
+            authoredType = _remapType(authoredType, allowed);
+            if (!authoredType) return null;
+        }
+        const fallbackDescription = item.system?.description;
+        item.type = authoredType;
+        if (authored.system && typeof authored.system === "object") {
+            item.system = structuredClone(authored.system);
+            if (!item.system.description && fallbackDescription) {
+                item.system.description = structuredClone(fallbackDescription);
+            }
+        }
+        item.effects = Array.isArray(authored.effects)
+            ? structuredClone(authored.effects)
+            : [];
+        delete item.systems;
+        return item;
+    }
+
+    if (item.systems) {
+        delete item.systems;
+    }
 
     let nextType = item.type;
     if (nextType && allowed.size && !allowed.has(nextType)) {
