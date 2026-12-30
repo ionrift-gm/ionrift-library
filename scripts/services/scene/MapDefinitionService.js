@@ -30,8 +30,8 @@ const OVERLAND_UNITS_RE = /^(mi|mile|miles|km|kilometer|kilometers|kilometres|he
 const OVERLAND_TITLE_RE = /\b(overland|overworld|region|regional|world[\s_-]*map|hex[\s_-]*crawl|realm|frontier|reach)\b/i;
 const SETTLEMENT_TITLE_RE = /\b(city|town|village|hamlet|settlement|district|ward|market|plaza|harbor|port|keep|citadel)\b/i;
 const UNDERGROUND_TITLE_RE = /\b(dungeon|cavern|caverns|cave|caves|crypt|crypts|catacomb|catacombs|tomb|sewer|sewers|mine|mines|underdark|vault|cellar|depths|labyrinth|ossuary|barrow)\b/i;
-const INDOOR_TITLE_RE = /\b(tavern|inn|pub|alehouse|taproom|interior|indoors|chamber|throne[\s_-]*room|hall|sanctum|library|shop|smithy)\b/i;
-const TAVERN_TITLE_RE = /\b(tavern|inn|pub|alehouse|taproom)\b/i;
+const INDOOR_TITLE_RE = /\b(tavern|inn|pub|alehouse|taproom|taphouse|bar|barroom|bistro|saloon|meadhall|interior|indoors|chamber|throne[\s_-]*room|hall|sanctum|library|shop|smithy)\b/i;
+const TAVERN_TITLE_RE = /\b(tavern|inn|pub|alehouse|taproom|taphouse|bar|barroom|bistro|saloon|meadhall)\b/i;
 
 function readFlag(doc, scope, key) {
     if (!doc) return undefined;
