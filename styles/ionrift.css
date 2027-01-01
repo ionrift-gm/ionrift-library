@@ -7653,24 +7653,29 @@ fieldset.ionrift-scene-fieldset legend i {
     position: relative;
     display: flex;
     flex-direction: row;
+    align-items: stretch;
     flex: 1 1 auto;
     width: 100%;
-    height: 100%;
     min-width: 0;
     min-height: 0;
     overflow: hidden;
+    box-sizing: border-box;
 }
 
 .ionrift-window .ionrift-player-viewport {
     position: relative;
-    container-type: inline-size;
-    container-name: ionrift-player-stage;
     display: flex;
     flex-direction: column;
-    flex: 1 1 0;
+    flex: 1 1 auto;
+    width: 100%;
     min-width: 0;
     min-height: 0;
-    height: 100%;
+    box-sizing: border-box;
+}
+
+.ionrift-window .ionrift-gm-rail-shell > .ionrift-player-viewport {
+    flex: 1 1 0%;
+    width: auto;
 }
 
 /* Step 1: Nuclear button reset in its own rule block (Handbook S4) */
@@ -7704,8 +7709,9 @@ fieldset.ionrift-scene-fieldset legend i {
     width: var(--ionrift-gm-width, 288px);
     min-width: var(--ionrift-gm-width, 288px);
     max-width: var(--ionrift-gm-width, 288px);
-    height: 100%;
+    align-self: stretch;
     min-height: 0;
+    max-height: 100%;
     z-index: 25;
     display: flex;
     flex-direction: column;
@@ -7724,6 +7730,21 @@ fieldset.ionrift-scene-fieldset legend i {
     align-items: center;
     padding: 10px 0;
     gap: 10px;
+    overflow: hidden;
+}
+
+.ionrift-window .ionrift-gm-rail.is-collapsed > .ionrift-gm-rail-head,
+.ionrift-window .ionrift-gm-rail.is-collapsed > .ionrift-gm-rail-body,
+.ionrift-window .ionrift-gm-rail.is-collapsed > .ionrift-gm-rail-foot {
+    display: none !important;
+}
+
+.ionrift-window .ionrift-gm-collapsed-strip {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
 }
 
 .ionrift-window .ionrift-gm-rail-btn,
@@ -7773,7 +7794,8 @@ fieldset.ionrift-scene-fieldset legend i {
     color: #a7f3d0;
 }
 
-.ionrift-window .ionrift-gm-rail-alert {
+.ionrift-window .ionrift-gm-rail-alert,
+.ionrift-window .ionrift-gm-collapsed-alert {
     min-width: 22px;
     height: 22px;
     padding: 0 5px;
@@ -7789,7 +7811,8 @@ fieldset.ionrift-scene-fieldset legend i {
     box-sizing: border-box;
 }
 
-.ionrift-window .ionrift-gm-rail-label {
+.ionrift-window .ionrift-gm-rail-label,
+.ionrift-window .ionrift-gm-collapsed-label {
     writing-mode: vertical-rl;
     transform: rotate(180deg);
     font-size: 0.66rem;
@@ -7797,6 +7820,7 @@ fieldset.ionrift-scene-fieldset legend i {
     letter-spacing: 0.16em;
     text-transform: uppercase;
     color: rgba(134, 239, 172, 0.88);
+    white-space: nowrap;
     user-select: none;
 }
 
