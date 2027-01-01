@@ -7642,3 +7642,429 @@ fieldset.ionrift-scene-fieldset legend i {
     line-height: 1.4 !important;
     color: var(--color-form-hint, #94A3B8) !important;
 }
+
+/* ==========================================================================
+   Shared Window Docked GM Side Rail (.ionrift-gm-rail-shell / .ionrift-gm-rail)
+   Separates 1:1 shared player viewport (left) from GM secrets, adjudication,
+   and presence orchestration (right) with zero vertical stage compression.
+   ========================================================================== */
+
+.ionrift-window .ionrift-gm-rail-shell {
+    position: relative;
+    display: flex;
+    flex-direction: row;
+    flex: 1 1 auto;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.ionrift-window .ionrift-player-viewport {
+    position: relative;
+    container-type: inline-size;
+    container-name: ionrift-player-stage;
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+}
+
+/* Step 1: Nuclear button reset in its own rule block (Handbook S4) */
+.ionrift-window .ionrift-gm-rail-btn,
+.ionrift-window .ionrift-gm-collapse-btn,
+.ionrift-window .ionrift-gm-btn,
+.ionrift-window .ionrift-gm-pill-btn,
+.ionrift-window .ionrift-gm-stepper-btn {
+    all: unset !important;
+}
+
+/* Step 2: Intentional focus & active suppression */
+.ionrift-window .ionrift-gm-rail button:focus,
+.ionrift-window .ionrift-gm-rail button:active,
+.ionrift-window .ionrift-gm-rail button.active,
+.ionrift-window .ionrift-gm-rail [role="button"]:focus {
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+.ionrift-window .ionrift-gm-rail button:focus-visible,
+.ionrift-window .ionrift-gm-rail [role="button"]:focus-visible {
+    outline: 2px solid var(--ionrift-gm-focus, rgba(52, 211, 153, 0.85)) !important;
+    outline-offset: 2px !important;
+}
+
+.ionrift-window .ionrift-gm-rail {
+    --ionrift-gm-width: 288px;
+    position: relative;
+    flex: 0 0 var(--ionrift-gm-width, 288px);
+    width: var(--ionrift-gm-width, 288px);
+    min-width: var(--ionrift-gm-width, 288px);
+    max-width: var(--ionrift-gm-width, 288px);
+    height: 100%;
+    min-height: 0;
+    z-index: 25;
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(180deg, #0b101b 0%, #070a12 100%);
+    border-left: 2px solid rgba(52, 211, 153, 0.38);
+    box-shadow: -10px 0 24px rgba(0, 0, 0, 0.62);
+    color: var(--ionrift-text-main, #e2e8f0);
+    box-sizing: border-box;
+}
+
+.ionrift-window .ionrift-gm-rail.is-collapsed {
+    flex: 0 0 42px;
+    width: 42px;
+    min-width: 42px;
+    max-width: 42px;
+    align-items: center;
+    padding: 10px 0;
+    gap: 10px;
+}
+
+.ionrift-window .ionrift-gm-rail-btn,
+.ionrift-window .ionrift-gm-collapse-btn {
+    box-sizing: border-box !important;
+    width: 28px !important;
+    height: 28px !important;
+    min-width: 28px !important;
+    min-height: 28px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border-radius: 5px !important;
+    border: 1px solid rgba(52, 211, 153, 0.36) !important;
+    background: rgba(16, 92, 66, 0.22) !important;
+    color: #a7f3d0 !important;
+    cursor: pointer !important;
+    flex-shrink: 0 !important;
+    transition: background 0.14s ease, border-color 0.14s ease !important;
+}
+
+.ionrift-window .ionrift-gm-rail-btn:hover,
+.ionrift-window .ionrift-gm-collapse-btn:hover {
+    background: rgba(16, 92, 66, 0.42) !important;
+    border-color: rgba(52, 211, 153, 0.68) !important;
+    color: #ecfdf5 !important;
+}
+
+.ionrift-window .ionrift-gm-rail-status {
+    font-size: 0.78rem;
+    color: rgba(167, 243, 208, 0.85);
+}
+
+.ionrift-window .ionrift-gm-rail-status.is-locked,
+.ionrift-window .ionrift-gm-rail-status.is-alert {
+    color: #f87171;
+}
+
+.ionrift-window .ionrift-gm-rail-count {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: #a7f3d0;
+}
+
+.ionrift-window .ionrift-gm-rail-alert {
+    min-width: 22px;
+    height: 22px;
+    padding: 0 5px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(217, 158, 56, 0.28);
+    border: 1px solid rgba(242, 207, 126, 0.68);
+    color: #fde68a;
+    font-size: 0.68rem;
+    font-weight: 800;
+    box-sizing: border-box;
+}
+
+.ionrift-window .ionrift-gm-rail-label {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgba(134, 239, 172, 0.88);
+    user-select: none;
+}
+
+.ionrift-window .ionrift-gm-rail-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 42px;
+    padding: 7px 12px;
+    background: rgba(6, 18, 16, 0.88);
+    border-bottom: 1px solid rgba(52, 211, 153, 0.24);
+    flex-shrink: 0;
+}
+
+.ionrift-window .ionrift-gm-rail-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+.ionrift-window .ionrift-gm-crest {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 7px;
+    border-radius: 4px;
+    background: rgba(16, 185, 129, 0.18);
+    border: 1px solid rgba(52, 211, 153, 0.45);
+    color: #86efac;
+    font-size: 0.64rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.ionrift-window .ionrift-gm-rail-sub {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: #e2e8f0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ionrift-window .ionrift-gm-rail-head-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex: 0 0 auto;
+    margin-left: auto;
+}
+
+.ionrift-window .ionrift-gm-rail-badge {
+    font-size: 0.66rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(52, 211, 153, 0.12);
+    border: 1px solid rgba(52, 211, 153, 0.28);
+    color: rgba(167, 243, 208, 0.9);
+    white-space: nowrap;
+}
+
+.ionrift-window .ionrift-gm-rail-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 10px 12px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.ionrift-window .ionrift-gm-card {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 10px 12px;
+    border-radius: 7px;
+    background: linear-gradient(180deg, rgba(20, 29, 46, 0.92) 0%, rgba(12, 18, 30, 0.96) 100%);
+    border: 1px solid rgba(52, 211, 153, 0.2);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.ionrift-window .ionrift-gm-card.is-alert-card {
+    background: linear-gradient(180deg, rgba(44, 24, 20, 0.92) 0%, rgba(24, 13, 14, 0.96) 100%);
+    border-color: rgba(248, 113, 113, 0.38);
+}
+
+.ionrift-window .ionrift-gm-card.is-secret-card {
+    background: linear-gradient(180deg, rgba(16, 34, 32, 0.92) 0%, rgba(10, 20, 22, 0.96) 100%);
+    border-color: rgba(52, 211, 153, 0.34);
+}
+
+.ionrift-window .ionrift-gm-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.ionrift-window .ionrift-gm-card-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: rgba(167, 243, 208, 0.92);
+    min-width: 0;
+}
+
+.ionrift-window .ionrift-gm-card.is-alert-card .ionrift-gm-card-title {
+    color: #fca5a5;
+}
+
+.ionrift-window .ionrift-gm-card-meta {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: rgba(203, 213, 225, 0.78);
+    white-space: nowrap;
+}
+
+.ionrift-window .ionrift-gm-rail-foot {
+    flex: 0 0 auto;
+    padding: 9px 12px 11px;
+    border-top: 1px solid rgba(52, 211, 153, 0.22);
+    background: rgba(6, 14, 16, 0.92);
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.ionrift-window .ionrift-gm-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+}
+
+.ionrift-window .ionrift-gm-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.ionrift-window .ionrift-gm-btn {
+    box-sizing: border-box !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    min-height: 30px !important;
+    padding: 4px 10px !important;
+    border-radius: 5px !important;
+    background: rgba(255, 255, 255, 0.06) !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    color: #e2e8f0 !important;
+    font-family: var(--ionrift-font-stack, "Signika", sans-serif) !important;
+    font-size: 0.73rem !important;
+    font-weight: 600 !important;
+    line-height: 1.15 !important;
+    white-space: nowrap !important;
+    cursor: pointer !important;
+    user-select: none !important;
+    transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease !important;
+}
+
+.ionrift-window .ionrift-gm-btn:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.13) !important;
+    border-color: rgba(52, 211, 153, 0.48) !important;
+    color: #ffffff !important;
+}
+
+.ionrift-window .ionrift-gm-btn:disabled {
+    opacity: 0.42 !important;
+    cursor: not-allowed !important;
+}
+
+.ionrift-window .ionrift-gm-btn.is-emerald,
+.ionrift-window .ionrift-gm-btn.active {
+    background: linear-gradient(180deg, rgba(22, 122, 86, 0.88) 0%, rgba(14, 86, 62, 0.94) 100%) !important;
+    border-color: rgba(52, 211, 153, 0.52) !important;
+    color: #ecfdf5 !important;
+}
+
+.ionrift-window .ionrift-gm-btn.is-primary {
+    background: linear-gradient(180deg, rgba(139, 92, 206, 0.88) 0%, rgba(102, 58, 166, 0.94) 100%) !important;
+    border-color: rgba(196, 160, 240, 0.55) !important;
+    color: #ffffff !important;
+}
+
+.ionrift-window .ionrift-gm-btn.is-amber {
+    background: rgba(180, 120, 34, 0.22) !important;
+    border-color: rgba(251, 191, 36, 0.48) !important;
+    color: #fde68a !important;
+}
+
+.ionrift-window .ionrift-gm-btn.is-danger {
+    background: linear-gradient(180deg, rgba(140, 42, 48, 0.86) 0%, rgba(98, 26, 32, 0.94) 100%) !important;
+    border-color: rgba(248, 113, 113, 0.48) !important;
+    color: #ffe8e8 !important;
+}
+
+.ionrift-window .ionrift-gm-rail select,
+.ionrift-window .ionrift-gm-rail input[type="text"],
+.ionrift-window .ionrift-gm-rail input[type="number"] {
+    box-sizing: border-box !important;
+    min-height: 28px !important;
+    height: 28px !important;
+    padding: 0 8px !important;
+    background: rgba(8, 11, 19, 0.92) !important;
+    color: #f1f5f9 !important;
+    border: 1px solid rgba(52, 211, 153, 0.28) !important;
+    border-radius: 5px !important;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.55) !important;
+    font-family: var(--ionrift-font-stack, "Signika", sans-serif) !important;
+    font-size: 0.74rem !important;
+}
+
+.ionrift-window .ionrift-gm-rail select option,
+.ionrift-window .ionrift-gm-rail select optgroup {
+    background: #0f1624;
+    color: #f1f5f9;
+}
+
+.ionrift-window .ionrift-gm-stepper {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(8, 11, 19, 0.88);
+    border: 1px solid rgba(52, 211, 153, 0.25);
+    border-radius: 5px;
+    padding: 1px;
+}
+
+.ionrift-window .ionrift-gm-stepper-btn {
+    box-sizing: border-box !important;
+    width: 28px !important;
+    height: 26px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border-radius: 4px !important;
+    color: #a7f3d0 !important;
+    font-size: 0.78rem !important;
+    font-weight: 700 !important;
+    cursor: pointer !important;
+}
+
+.ionrift-window .ionrift-gm-stepper-btn:hover:not(:disabled) {
+    background: rgba(52, 211, 153, 0.2) !important;
+    color: #ffffff !important;
+}
+
+.ionrift-window .ionrift-gm-stepper-val {
+    min-width: 34px;
+    text-align: center;
+    font-size: 0.74rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: #f1f5f9;
+    padding: 0 4px;
+}
