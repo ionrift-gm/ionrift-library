@@ -7870,17 +7870,18 @@ fieldset.ionrift-scene-fieldset legend i {
     min-height: 0;
     overflow-y: auto;
     overflow-x: hidden;
-    padding: 10px 12px 12px;
+    scrollbar-gutter: stable;
+    padding: 8px 10px 10px;
     display: flex;
     flex-direction: column;
-    gap: 9px;
+    gap: 7px;
 }
 
 .ionrift-window .ionrift-gm-card {
     display: flex;
     flex-direction: column;
-    gap: 7px;
-    padding: 10px 12px;
+    gap: 6px;
+    padding: 8px 10px;
     border-radius: 7px;
     background: linear-gradient(180deg, rgba(20, 29, 46, 0.92) 0%, rgba(12, 18, 30, 0.96) 100%);
     border: 1px solid rgba(52, 211, 153, 0.2);
@@ -7908,11 +7909,12 @@ fieldset.ionrift-scene-fieldset legend i {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    font-size: 0.68rem;
+    font-size: 0.67rem;
     font-weight: 800;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.05em;
     text-transform: uppercase;
     color: rgba(167, 243, 208, 0.92);
+    white-space: nowrap;
     min-width: 0;
 }
 
@@ -7930,11 +7932,14 @@ fieldset.ionrift-scene-fieldset legend i {
 .ionrift-window .ionrift-gm-rail-foot {
     flex: 0 0 auto;
     padding: 9px 12px 11px;
-    border-top: 1px solid rgba(52, 211, 153, 0.22);
-    background: rgba(6, 14, 16, 0.92);
+    border-top: 1px solid rgba(52, 211, 153, 0.28);
+    background: rgba(6, 14, 16, 0.96);
+    box-shadow: 0 -8px 16px rgba(0, 0, 0, 0.45);
     display: flex;
     flex-direction: column;
     gap: 7px;
+    position: relative;
+    z-index: 2;
 }
 
 .ionrift-window .ionrift-gm-grid-2 {
@@ -8008,7 +8013,31 @@ fieldset.ionrift-scene-fieldset legend i {
     color: #ffe8e8 !important;
 }
 
-.ionrift-window .ionrift-gm-rail select,
+.ionrift-window .ionrift-gm-rail select {
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    box-sizing: border-box !important;
+    min-height: 28px !important;
+    height: 28px !important;
+    padding: 0 26px 0 9px !important;
+    background-color: rgba(8, 11, 19, 0.94) !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2386efac' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 8px center !important;
+    background-size: 11px 11px !important;
+    color: #f1f5f9 !important;
+    border: 1px solid rgba(52, 211, 153, 0.34) !important;
+    border-radius: 5px !important;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.55) !important;
+    font-family: var(--ionrift-font-stack, "Signika", sans-serif) !important;
+    font-size: 0.74rem !important;
+    font-weight: 600 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    cursor: pointer !important;
+}
+
 .ionrift-window .ionrift-gm-rail input[type="text"],
 .ionrift-window .ionrift-gm-rail input[type="number"] {
     box-sizing: border-box !important;
@@ -8033,29 +8062,34 @@ fieldset.ionrift-scene-fieldset legend i {
 .ionrift-window .ionrift-gm-stepper {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    background: rgba(8, 11, 19, 0.88);
-    border: 1px solid rgba(52, 211, 153, 0.25);
+    gap: 2px;
+    background: rgba(8, 11, 19, 0.92);
+    border: 1px solid rgba(52, 211, 153, 0.28);
     border-radius: 5px;
     padding: 1px;
 }
 
 .ionrift-window .ionrift-gm-stepper-btn {
     box-sizing: border-box !important;
-    width: 28px !important;
-    height: 26px !important;
+    min-width: 32px !important;
+    height: 28px !important;
+    min-height: 28px !important;
+    padding: 0 6px !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
     border-radius: 4px !important;
+    background: rgba(16, 92, 66, 0.24) !important;
+    border: 1px solid rgba(52, 211, 153, 0.28) !important;
     color: #a7f3d0 !important;
-    font-size: 0.78rem !important;
+    font-size: 0.74rem !important;
     font-weight: 700 !important;
     cursor: pointer !important;
 }
 
 .ionrift-window .ionrift-gm-stepper-btn:hover:not(:disabled) {
-    background: rgba(52, 211, 153, 0.2) !important;
+    background: rgba(52, 211, 153, 0.3) !important;
+    border-color: rgba(52, 211, 153, 0.58) !important;
     color: #ffffff !important;
 }
 
