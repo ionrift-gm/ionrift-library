@@ -21,6 +21,7 @@ import { ItemEnrichmentEngine } from "./services/items/ItemEnrichmentEngine.js";
 import { RollRequestService } from "./services/rolls/RollRequestService.js";
 import { sanitizeClientRollMode } from "./services/rolls/RollModeResolver.js";
 import { ViewportService, CAMERA_COMFORT } from "./services/viewport/ViewportService.js";
+import { TokenFloatTextService, TOKEN_FLOAT_TONES } from "./services/canvas/TokenFloatTextService.js";
 import { TokenArtResolver } from "./services/TokenArtResolver.js";
 import { SUBSYSTEM_DEFINITIONS, getSubsystemStatus } from "./data/subsystemDefinitions.js";
 import { IgnitionService } from "./services/items/IgnitionService.js";
@@ -48,7 +49,9 @@ export {
     isCombatSuspended,
     isCombatStashedExit,
     isCombatLive,
-    getLiveCombatForScene
+    getLiveCombatForScene,
+    TokenFloatTextService,
+    TOKEN_FLOAT_TONES
 };
 
 const _onEnrichSheet = (...args) => ItemEnrichmentEngine.onRenderItemSheet(...args);
@@ -448,6 +451,7 @@ Hooks.once("ready", async () => {
 
     RollRequestService.init();
     ViewportService.initSocket();
+    TokenFloatTextService.initSocket();
 
     terrainRegistry.loadImported();
     Hooks.callAll("ionrift.terrainsReady", terrainRegistry);

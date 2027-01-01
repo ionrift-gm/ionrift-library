@@ -105,6 +105,7 @@ import { ChatSurface } from "../services/chat/ChatSurface.js";
 import { ManagedConditions } from "../services/items/ManagedConditions.mjs";
 import { JournalSurface, ensureJournalSurfaceStylesheet } from "../services/journal/JournalSurface.js";
 import { ViewportService, CAMERA_PRIORITY, CAMERA_COMFORT } from "../services/viewport/ViewportService.js";
+import { TokenFloatTextService, TOKEN_FLOAT_TONES } from "../services/canvas/TokenFloatTextService.js";
 import {
     TokenReach,
     canReachToken,
@@ -126,6 +127,7 @@ import {
 export function createLibraryContext() {
     observeDiceSoNice();
     ViewportService.init();
+    TokenFloatTextService.init();
     ensureJournalSurfaceStylesheet();
     SceneInitService.setAppLauncher((scene) => SceneInitApp.open(scene));
     SceneTabInitBadge.init();
@@ -296,6 +298,9 @@ export function createLibraryContext() {
         ViewportService,
         CAMERA_PRIORITY,
         CAMERA_COMFORT,
+        floatText: TokenFloatTextService,
+        TokenFloatTextService,
+        TOKEN_FLOAT_TONES,
         reach: TokenReach,
         tokenReach: TokenReach,
         canReachToken,
