@@ -21,8 +21,10 @@ import { ItemEnrichmentEngine } from "./services/items/ItemEnrichmentEngine.js";
 import { RollRequestService } from "./services/rolls/RollRequestService.js";
 import { sanitizeClientRollMode } from "./services/rolls/RollModeResolver.js";
 import { ViewportService, CAMERA_COMFORT } from "./services/viewport/ViewportService.js";
+import { SensoryGate } from "./services/sensory/SensoryGate.js";
 import { TokenFloatTextService, TOKEN_FLOAT_TONES } from "./services/canvas/TokenFloatTextService.js";
 import { TokenActivityService } from "./services/canvas/TokenActivityService.js";
+import { TokenFacingService, TOKEN_FACING_HOOK } from "./services/canvas/TokenFacingService.js";
 import { TokenArtResolver } from "./services/TokenArtResolver.js";
 import { SUBSYSTEM_DEFINITIONS, getSubsystemStatus } from "./data/subsystemDefinitions.js";
 import { IgnitionService } from "./services/items/IgnitionService.js";
@@ -53,7 +55,10 @@ export {
     getLiveCombatForScene,
     TokenFloatTextService,
     TOKEN_FLOAT_TONES,
-    TokenActivityService
+    TokenActivityService,
+    TokenFacingService,
+    TOKEN_FACING_HOOK,
+    SensoryGate
 };
 
 const _onEnrichSheet = (...args) => ItemEnrichmentEngine.onRenderItemSheet(...args);

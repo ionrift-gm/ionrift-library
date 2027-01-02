@@ -105,8 +105,10 @@ import { ChatSurface } from "../services/chat/ChatSurface.js";
 import { ManagedConditions } from "../services/items/ManagedConditions.mjs";
 import { JournalSurface, ensureJournalSurfaceStylesheet } from "../services/journal/JournalSurface.js";
 import { ViewportService, CAMERA_PRIORITY, CAMERA_COMFORT } from "../services/viewport/ViewportService.js";
+import { SensoryGate } from "../services/sensory/SensoryGate.js";
 import { TokenFloatTextService, TOKEN_FLOAT_TONES } from "../services/canvas/TokenFloatTextService.js";
 import { TokenActivityService } from "../services/canvas/TokenActivityService.js";
+import { TokenFacingService, TOKEN_FACING_HOOK } from "../services/canvas/TokenFacingService.js";
 import {
     TokenReach,
     canReachToken,
@@ -130,6 +132,7 @@ export function createLibraryContext() {
     ViewportService.init();
     TokenFloatTextService.init();
     TokenActivityService.init();
+    TokenFacingService.init();
     ensureJournalSurfaceStylesheet();
     SceneInitService.setAppLauncher((scene) => SceneInitApp.open(scene));
     SceneTabInitBadge.init();
@@ -298,6 +301,8 @@ export function createLibraryContext() {
         JournalSurface,
         viewport: ViewportService,
         ViewportService,
+        sensory: SensoryGate,
+        SensoryGate,
         CAMERA_PRIORITY,
         CAMERA_COMFORT,
         floatText: TokenFloatTextService,
@@ -305,6 +310,9 @@ export function createLibraryContext() {
         TOKEN_FLOAT_TONES,
         tokenActivity: TokenActivityService,
         TokenActivityService,
+        tokenFacing: TokenFacingService,
+        TokenFacingService,
+        TOKEN_FACING_HOOK,
         reach: TokenReach,
         tokenReach: TokenReach,
         canReachToken,
