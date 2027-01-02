@@ -7,6 +7,50 @@
 import { SKILL_DISPLAY_NAMES } from "./RollRequestMechanics.js";
 
 /**
+ * Normalize a raw `describeOutcome` / socket outcome payload into `{ text, img, items }`.
+ * Accepts legacy string outcomes as well as rich `{ text|outcome, img, items }` objects.
+ * @param {string|object|null|undefined} raw
+ * @param {string} [fallbackText]
+ * @returns {{ text: string, img: string, items: Array<{ name: string, img: string, qty: number, qtyLabel: string }> }}
+ */
+export function normalizeRollOutcome(raw, fallbackText = "") {
+    if (raw == null) {
+        return { text: fallbackText, img: "", items: [] };
+    }
+    if (typeof raw !== "object") {
+        const text = String(raw || fallbackText);
+        return { text, img: "", items: [] };
+    }
+
+    const rawItems = Array.isArray(raw.items) ? raw.items : [];
+    const items = [];
+    for (const entry of rawItems) {
+        if (!entry || typeof entry !== "object") continue;
+        const name = String(entry.name ?? "").trim();
+        if (!name) continue;
+        const rawImg = String(entry.img ?? "").trim();
+        const img = rawImg && !rawImg.includes("mystery-man") ? rawImg : "";
+        const qty = Math.max(1, Number(entry.qty ?? entry.quantity ?? 1) || 1);
+        const qtyLabel = entry.qtyLabel != null
+            ? String(entry.qtyLabel).trim()
+            : (qty > 1 ? `x${qty}` : "");
+        items.push({ name, img, qty, qtyLabel });
+    }
+
+    const explicitText = String(raw.text ?? raw.outcome ?? "").trim();
+    const derivedText = items.length
+        ? items.map((item) => (item.qtyLabel ? `${item.name} ${item.qtyLabel}` : item.name)).join(", ")
+        : "";
+    const text = explicitText || derivedText || fallbackText;
+
+    const explicitImg = String(raw.img ?? "").trim();
+    const cleanExplicitImg = explicitImg && !explicitImg.includes("mystery-man") ? explicitImg : "";
+    const img = cleanExplicitImg || (items.length === 1 ? items[0].img : "");
+
+    return { text, img, items };
+}
+
+/**
  * @typedef {object} RollRequestParticipant
  * @property {string} id
  * @property {string} name
@@ -205,6 +249,8 @@ export function buildRollRequestContext(opts = {}) {
         ownerTotal,
         tableLabel: opts.tableLabel ?? "",
         outcomeText: opts.outcomeText ?? "",
+        ...(opts.outcomeImg ? { outcomeImg: opts.outcomeImg } : {}),
+        ...(Array.isArray(opts.outcomeItems) && opts.outcomeItems.length ? { outcomeItems: opts.outcomeItems } : {}),
         showRollFace: Boolean(opts.tableLabel) && typeof ownerTotal === "number",
         rosterScroll: totalCount >= 6,
         rosterFocusCenter: hasFocus && !(opts.gmView ?? false),
@@ -538,6 +584,8 @@ export function buildPromptRollContext(payload = {}) {
         flow: payload.flow ?? "library",
         tableLabel: payload.tableLabel ?? "",
         outcomeText: payload.outcomeText ?? "",
+        outcomeImg: payload.outcomeImg ?? "",
+        outcomeItems: Array.isArray(payload.outcomeItems) ? payload.outcomeItems : [],
         targetLabel: payload.flavor ?? "",
         state: rolled ? "submitted" : "pending",
         dcPulseActive: !isFormula

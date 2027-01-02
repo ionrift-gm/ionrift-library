@@ -473,9 +473,66 @@
 .ionrift-roll-request__outcome--fail { color: #e74c3c; }
 .ionrift-roll-request__outcome--find {
     color: #ddd6fe;
-    text-align: center;
-    max-width: 18rem;
+    text-align: left;
+    max-width: 19rem;
     line-height: 1.35;
+}
+
+.ionrift-roll-request__find-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.ionrift-roll-request__find-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+}
+
+.ionrift-roll-request__find-icon-wrap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.45rem;
+    height: 2.45rem;
+    flex: 0 0 auto;
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.36);
+    border: 1px solid rgba(196, 160, 220, 0.34);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45), 0 0 10px rgba(155, 89, 182, 0.18);
+    overflow: hidden;
+}
+
+.ionrift-roll-request__find-icon {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    border: 0;
+}
+
+.ionrift-roll-request__find-label {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.4rem;
+}
+
+.ionrift-roll-request__find-name {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #ede9fe;
+}
+
+.ionrift-roll-request__find-qty {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--ionrift-accent-lavender, #c4a0dc);
+    padding: 0.05rem 0.38rem;
+    border-radius: 999px;
+    background: rgba(155, 89, 182, 0.18);
+    border: 1px solid rgba(196, 160, 220, 0.28);
 }
 
 .ionrift-roll-request__event-title {

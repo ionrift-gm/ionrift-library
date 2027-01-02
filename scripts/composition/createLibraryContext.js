@@ -106,6 +106,7 @@ import { ManagedConditions } from "../services/items/ManagedConditions.mjs";
 import { JournalSurface, ensureJournalSurfaceStylesheet } from "../services/journal/JournalSurface.js";
 import { ViewportService, CAMERA_PRIORITY, CAMERA_COMFORT } from "../services/viewport/ViewportService.js";
 import { TokenFloatTextService, TOKEN_FLOAT_TONES } from "../services/canvas/TokenFloatTextService.js";
+import { TokenActivityService } from "../services/canvas/TokenActivityService.js";
 import {
     TokenReach,
     canReachToken,
@@ -128,6 +129,7 @@ export function createLibraryContext() {
     observeDiceSoNice();
     ViewportService.init();
     TokenFloatTextService.init();
+    TokenActivityService.init();
     ensureJournalSurfaceStylesheet();
     SceneInitService.setAppLauncher((scene) => SceneInitApp.open(scene));
     SceneTabInitBadge.init();
@@ -301,6 +303,8 @@ export function createLibraryContext() {
         floatText: TokenFloatTextService,
         TokenFloatTextService,
         TOKEN_FLOAT_TONES,
+        tokenActivity: TokenActivityService,
+        TokenActivityService,
         reach: TokenReach,
         tokenReach: TokenReach,
         canReachToken,

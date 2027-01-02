@@ -8,6 +8,7 @@ import {
     SKILL_DISPLAY_NAMES
 } from "./RollRequestMechanics.js";
 import { RollRequestPromptApp } from "../../apps/rolls/RollRequestPromptApp.js";
+import { normalizeRollOutcome } from "./RollRequestView.js";
 
 const MODULE_ID = "ionrift-library";
 const SOCKET_CHANNEL = `module.${MODULE_ID}`;
@@ -23,7 +24,7 @@ const RELAY_RESULT = "libraryRollResult";
 /** @type {Map<string, { resolve: Function, reject: Function, timer?: ReturnType<typeof setTimeout>, describeOutcome?: Function, targetUserId?: string }>} */
 const _pending = new Map();
 
-/** @type {Map<string, (text: string|null) => void>} */
+/** @type {Map<string, (outcome: { text: string, img: string, items: Array<object> }|null) => void>} */
 const _outcomeWaiters = new Map();
 
 /** @type {Set<string>} */
@@ -208,7 +209,16 @@ export class RollRequestService {
 
         if (data.type === SOCKET_OUTCOME && RollRequestService._isTargetUser(data.targetUserId)) {
             const waiter = _outcomeWaiters.get(data.requestId);
-            if (waiter) waiter(data.outcomeText ?? "");
+            if (waiter) {
+                const hasPayload = data.outcomeText != null
+                    || Boolean(data.outcomeImg)
+                    || (Array.isArray(data.outcomeItems) && data.outcomeItems.length > 0);
+                waiter(hasPayload ? {
+                    text: data.outcomeText ?? "",
+                    img: data.outcomeImg ?? "",
+                    items: Array.isArray(data.outcomeItems) ? data.outcomeItems : []
+                } : null);
+            }
             return;
         }
 
@@ -348,20 +358,23 @@ export class RollRequestService {
      */
     static async _answerOutcomeQuery(data) {
         const pending = _pending.get(data.requestId);
-        let outcomeText = null;
+        let outcome = null;
         if (typeof pending?.describeOutcome === "function") {
             try {
-                outcomeText = String(await pending.describeOutcome({ total: data.total }) ?? "");
+                const raw = await pending.describeOutcome({ total: data.total });
+                outcome = normalizeRollOutcome(raw, "");
             } catch (err) {
                 Logger.warn("Library", "RollRequest outcome lookup failed", err?.message ?? err);
-                outcomeText = null;
+                outcome = null;
             }
         }
         RollRequestService._broadcast({
             type: SOCKET_OUTCOME,
             requestId: data.requestId,
             targetUserId: pending?.targetUserId,
-            outcomeText
+            outcomeText: outcome ? outcome.text : null,
+            outcomeImg: outcome?.img ?? "",
+            outcomeItems: outcome?.items ?? []
         });
     }
 

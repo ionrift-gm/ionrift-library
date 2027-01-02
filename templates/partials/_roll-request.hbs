@@ -18,7 +18,38 @@
                 <span class="dc-value">{{rollRequest.ownerTotal}}</span>
             </div>
             <div class="ionrift-roll-request__outcome ionrift-roll-request__outcome--find">
-                {{#if rollRequest.outcomeText}}{{rollRequest.outcomeText}}{{else}}{{localize "ionrift-library.rollRequest.readingTable"}}{{/if}}
+                {{#if rollRequest.outcomeItems.length}}
+                <div class="ionrift-roll-request__find-list">
+                    {{#each rollRequest.outcomeItems}}
+                    <span class="ionrift-roll-request__find-item">
+                        {{#if img}}
+                        <span class="ionrift-roll-request__find-icon-wrap">
+                            <img class="ionrift-roll-request__find-icon" src="{{img}}" alt="{{name}}" />
+                        </span>
+                        {{/if}}
+                        <span class="ionrift-roll-request__find-label">
+                            <span class="ionrift-roll-request__find-name">{{name}}</span>
+                            {{#if qtyLabel}}<span class="ionrift-roll-request__find-qty">{{qtyLabel}}</span>{{/if}}
+                        </span>
+                    </span>
+                    {{/each}}
+                </div>
+                {{else if rollRequest.outcomeText}}
+                {{#if rollRequest.outcomeImg}}
+                <span class="ionrift-roll-request__find-item">
+                    <span class="ionrift-roll-request__find-icon-wrap">
+                        <img class="ionrift-roll-request__find-icon" src="{{rollRequest.outcomeImg}}" alt="{{rollRequest.outcomeText}}" />
+                    </span>
+                    <span class="ionrift-roll-request__find-label">
+                        <span class="ionrift-roll-request__find-name">{{rollRequest.outcomeText}}</span>
+                    </span>
+                </span>
+                {{else}}
+                {{rollRequest.outcomeText}}
+                {{/if}}
+                {{else}}
+                {{localize "ionrift-library.rollRequest.readingTable"}}
+                {{/if}}
             </div>
         </div>
         {{else}}

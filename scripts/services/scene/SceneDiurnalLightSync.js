@@ -85,6 +85,13 @@ export class SceneDiurnalLightSync {
         return Boolean(safeGetSetting("calendaria", "darknessSync"));
     }
 
+    static isSundialDarknessSyncActive(scene) {
+        if (!globalThis.game?.modules?.get?.("ionrift-sundial")?.active || !scene) return false;
+        if (safeGetSetting("ionrift-sundial", "enabled") === false) return false;
+        if (safeGetSetting("ionrift-sundial", "syncDarkness") === false) return false;
+        return !this.isSceneDarknessLocked(scene);
+    }
+
     static isPF2eDarknessSyncActive(scene) {
         if (globalThis.game?.system?.id !== "pf2e" || !scene) return false;
         if (typeof scene.darknessSyncedToTime === "boolean") {
@@ -371,6 +378,11 @@ export class SceneDiurnalLightSync {
         if (!this.hasActiveWorldClock()) {
             await this._patchGlobalLightMax(scene, needsGlobalMaxPatch, targetGlobalMax);
             return { linked: true, darknessUpdated: false };
+        }
+
+        if (this.isSundialDarknessSyncActive(scene)) {
+            await this._patchGlobalLightMax(scene, needsGlobalMaxPatch, targetGlobalMax);
+            return { linked: true, driver: "sundial" };
         }
 
         if (this.isCalendariaDarknessSyncActive(scene)) {

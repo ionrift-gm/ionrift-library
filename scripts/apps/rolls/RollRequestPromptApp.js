@@ -5,7 +5,11 @@ import {
     executeFormulaRoll,
     SKILL_DISPLAY_NAMES
 } from "../../services/rolls/RollRequestMechanics.js";
-import { buildPromptRollContext, centerRollRequestRoster } from "../../services/rolls/RollRequestView.js";
+import {
+    buildPromptRollContext,
+    centerRollRequestRoster,
+    normalizeRollOutcome
+} from "../../services/rolls/RollRequestView.js";
 import { ensureDcPulseAnimation } from "../../services/rolls/RollRequestDcPulse.js";
 import { PromptQueue, DISMISSED } from "./PromptQueue.js";
 
@@ -214,17 +218,21 @@ export class RollRequestPromptApp {
                         rolled: true,
                         total: result.total,
                         passed: result.passed,
-                        outcomeText: ""
+                        outcomeText: "",
+                        outcomeImg: "",
+                        outcomeItems: []
                     });
-                    const outcomeText = await RollRequestPromptApp.#lookupOutcome(payload, result.total);
-                    await RollRequestPromptApp.#appendOutcomeToChat(result.message, flavorText, outcomeText);
+                    const outcome = await RollRequestPromptApp.#lookupOutcome(payload, result.total);
+                    await RollRequestPromptApp.#appendOutcomeToChat(result.message, flavorText, outcome.text);
 
                     if (settled) return;
                     await render({
                         rolled: true,
                         total: result.total,
                         passed: result.passed,
-                        outcomeText
+                        outcomeText: outcome.text,
+                        outcomeImg: outcome.img,
+                        outcomeItems: outcome.items
                     });
 
                     finish({
@@ -291,23 +299,25 @@ export class RollRequestPromptApp {
      * A remote prompt asks the requester, who owns the grant.
      * @param {object} payload
      * @param {number} total
-     * @returns {Promise<string>}
+     * @returns {Promise<{ text: string, img: string, items: Array<{ name: string, img: string, qty: number, qtyLabel: string }> }>}
      */
     static async #lookupOutcome(payload, total) {
+        const nothingOnRow = () => game.i18n.localize("ionrift-library.rollRequest.nothingOnRow");
+        const rolledFallback = () => game.i18n.format("ionrift-library.rollRequest.rolledTotalFallback", { total });
         try {
             if (typeof payload.describeOutcome === "function") {
-                const text = await payload.describeOutcome({ total });
-                return String(text || game.i18n.localize("ionrift-library.rollRequest.nothingOnRow"));
+                const raw = await payload.describeOutcome({ total });
+                return normalizeRollOutcome(raw, nothingOnRow());
             }
             if (typeof payload.requestOutcome === "function") {
-                const text = await payload.requestOutcome(total);
-                if (text == null) return game.i18n.format("ionrift-library.rollRequest.rolledTotalFallback", { total });
-                return String(text || game.i18n.localize("ionrift-library.rollRequest.nothingOnRow"));
+                const raw = await payload.requestOutcome(total);
+                if (raw == null) return { text: rolledFallback(), img: "", items: [] };
+                return normalizeRollOutcome(raw, nothingOnRow());
             }
         } catch (err) {
             console.warn("Roll request outcome lookup failed", err);
         }
-        return game.i18n.format("ionrift-library.rollRequest.rolledTotalFallback", { total });
+        return { text: rolledFallback(), img: "", items: [] };
     }
 
     /**
